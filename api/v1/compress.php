@@ -117,8 +117,10 @@ $includeSeconds = isset($_POST['include_seconds']) ? filter_var($_POST['include_
 
 // Auto format resolution based on mode
 if ($mode === 'avatar') {
-    $format = 'jpeg';
-    $quality = 80;
+    $format = ($format === 'auto' || empty($format)) ? 'jpeg' : $format;
+    if (!isset($_POST['quality'])) {
+        $quality = 80;
+    }
     if (!$width && !$height) {
         $width = 600;
         $height = 600;
