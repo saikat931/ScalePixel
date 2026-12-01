@@ -192,29 +192,47 @@ try {
     $downloadUrl = "{$baseUrl}/storage/temp/{$finalFilename}";
     $directDownloadUrl = "{$baseUrl}/api/v1/download.php?file=" . urlencode($finalFilename);
 
+    $inlineMode = filter_var($_POST['inline'] ?? ($_POST['return_base64'] ?? false), FILTER_VALIDATE_BOOLEAN);
+    $inlineBase64 = null;
+    if ($inlineMode && file_exists($outputPath)) {
+        $rawOut = @file_get_contents($outputPath);
+        if ($rawOut !== false && strlen($rawOut) > 0) {
+            $outFmt = strtolower($result['output_format'] ?? $outputExt);
+            $mimeOut = ($outFmt === 'jpg') ? 'image/jpeg' : "image/{$outFmt}";
+            $inlineBase64 = "data:{$mimeOut};base64," . base64_encode($rawOut);
+        }
+        // Immediately purge temp output since caller receives inline bytes directly
+        @unlink($outputPath);
+    }
+
+    $dataPayload = [
+        'filename'             => $finalFilename,
+        'download_url'         => $inlineMode ? null : $downloadUrl,
+        'direct_download_url'  => $inlineMode ? null : $directDownloadUrl,
+        'original_name'        => $originalFileName,
+        'original_size_kb'     => round($result['original_size'] / 1024, 2),
+        'compressed_size_kb'   => round($result['compressed_size'] / 1024, 2),
+        'saved_bytes'          => $result['saved_bytes'],
+        'saved_percent'        => $result['saved_percent'],
+        'original_dimensions'  => "{$result['original_width']}x{$result['original_height']}",
+        'new_dimensions'       => "{$result['new_width']}x{$result['new_height']}",
+        'format'               => $result['output_format'],
+        'mode'                 => $mode,
+        'execution_time_ms'    => $result['execution_time_ms'],
+    ];
+    if ($inlineBase64 !== null) {
+        $dataPayload['image_base64'] = $inlineBase64;
+    }
+
     echo json_encode([
-        'status'         => 'success',
-        'message'        => 'Image compressed and optimized successfully.',
-        'data'           => [
-            'filename'            => $finalFilename,
-            'download_url'        => $downloadUrl,
-            'direct_download_url' => $directDownloadUrl,
-            'original_name'    => $originalFileName,
-            'original_size_kb' => round($result['original_size'] / 1024, 2),
-            'compressed_size_kb' => round($result['compressed_size'] / 1024, 2),
-            'saved_bytes'      => $result['saved_bytes'],
-            'saved_percent'    => $result['saved_percent'],
-            'original_dimensions' => "{$result['original_width']}x{$result['original_height']}",
-            'new_dimensions'      => "{$result['new_width']}x{$result['new_height']}",
-            'format'           => $result['output_format'],
-            'mode'             => $mode,
-            'execution_time_ms'=> $result['execution_time_ms'],
-        ],
-        'meta'           => [
-            'client'           => $auth['key_data']['name'] ?? 'ScalePixel Studio',
-            'plan'             => $auth['key_data']['plan'] ?? 'Free',
-            'engine'           => 'ScalePixel Quantum Engine v1.0',
-            'timestamp'        => date('Y-m-d H:i:s'),
+        'status'  => 'success',
+        'message' => 'Image compressed and optimized successfully.',
+        'data'    => $dataPayload,
+        'meta'    => [
+            'client'    => $auth['key_data']['name'] ?? 'ScalePixel Studio',
+            'plan'      => $auth['key_data']['plan'] ?? 'Free',
+            'engine'    => 'ScalePixel Quantum Engine v1.0',
+            'timestamp' => date('Y-m-d H:i:s'),
         ]
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
