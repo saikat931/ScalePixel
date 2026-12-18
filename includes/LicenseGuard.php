@@ -151,21 +151,29 @@ class ScalePixelLicenseGuard {
     public static function getPlanEntitlements(string $plan): array {
         $key = strtolower(trim($plan));
         $map = [
-            'sp_starter_monthly' => ['slug' => 'sp_starter_monthly', 'label' => 'Developer Starter (₹9 / month)', 'monthly_quota' => 10000, 'max_file_mb' => 15],
-            'starter_9'          => ['slug' => 'sp_starter_monthly', 'label' => 'Developer Starter (₹9 / month)', 'monthly_quota' => 10000, 'max_file_mb' => 15],
+            'sp_starter_monthly' => ['slug' => 'sp_starter_monthly', 'label' => 'Developer Starter — Monthly (₹9 / mo)', 'monthly_quota' => 10000, 'max_file_mb' => 15],
+            'sp_starter_annual'  => ['slug' => 'sp_starter_annual', 'label' => 'Developer Starter — Annual (₹89 / yr)', 'monthly_quota' => 10000, 'max_file_mb' => 15],
+            'starter_9'          => ['slug' => 'sp_starter_monthly', 'label' => 'Developer Starter — Monthly (₹9 / mo)', 'monthly_quota' => 10000, 'max_file_mb' => 15],
+            'starter_annual'     => ['slug' => 'sp_starter_annual', 'label' => 'Developer Starter — Annual (₹89 / yr)', 'monthly_quota' => 10000, 'max_file_mb' => 15],
             'single_monthly'     => ['slug' => 'single_monthly', 'label' => 'Single Site Monthly', 'monthly_quota' => 10000, 'max_file_mb' => 15],
             'single_annual'      => ['slug' => 'single_annual', 'label' => 'Single Site Annual', 'monthly_quota' => 10000, 'max_file_mb' => 15],
             'single'             => ['slug' => 'single', 'label' => 'Single Site', 'monthly_quota' => 10000, 'max_file_mb' => 15],
 
-            'sp_pro_monthly'     => ['slug' => 'sp_pro_monthly', 'label' => 'Pro Enterprise (₹49 / month)', 'monthly_quota' => 100000, 'max_file_mb' => 35],
-            'pro_49'             => ['slug' => 'sp_pro_monthly', 'label' => 'Pro Enterprise (₹49 / month)', 'monthly_quota' => 100000, 'max_file_mb' => 35],
+            'sp_pro_monthly'     => ['slug' => 'sp_pro_monthly', 'label' => 'Pro Enterprise — Monthly (₹49 / mo)', 'monthly_quota' => 100000, 'max_file_mb' => 35],
+            'sp_pro_annual'      => ['slug' => 'sp_pro_annual', 'label' => 'Pro Enterprise — Annual (₹490 / yr)', 'monthly_quota' => 100000, 'max_file_mb' => 35],
+            'pro_49'             => ['slug' => 'sp_pro_monthly', 'label' => 'Pro Enterprise — Monthly (₹49 / mo)', 'monthly_quota' => 100000, 'max_file_mb' => 35],
+            'pro_annual'         => ['slug' => 'sp_pro_annual', 'label' => 'Pro Enterprise — Annual (₹490 / yr)', 'monthly_quota' => 100000, 'max_file_mb' => 35],
             'agency5_monthly'    => ['slug' => 'agency5_monthly', 'label' => 'Agency 5 Sites Monthly', 'monthly_quota' => 100000, 'max_file_mb' => 35],
             'agency5_annual'     => ['slug' => 'agency5_annual', 'label' => 'Agency 5 Sites Annual', 'monthly_quota' => 100000, 'max_file_mb' => 35],
             'agency5'            => ['slug' => 'agency5', 'label' => 'Agency 5 Sites', 'monthly_quota' => 100000, 'max_file_mb' => 35],
             'agency'             => ['slug' => 'agency', 'label' => 'Agency Plan', 'monthly_quota' => 100000, 'max_file_mb' => 35],
 
-            'sp_dedicated_monthly' => ['slug' => 'sp_dedicated_monthly', 'label' => 'ScalePixel Dedicated Cloud (₹199 / month)', 'monthly_quota' => 0, 'max_file_mb' => 50],
-            'dedicated'            => ['slug' => 'sp_dedicated_monthly', 'label' => 'ScalePixel Dedicated Cloud (₹199 / month)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'sp_dedicated_monthly' => ['slug' => 'sp_dedicated_monthly', 'label' => 'ScalePixel Dedicated Cloud — Monthly (₹199 / mo)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'sp_dedicated_annual'  => ['slug' => 'sp_dedicated_annual', 'label' => 'ScalePixel Dedicated Cloud — Annual (₹1,990 / yr)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'dedicated'            => ['slug' => 'sp_dedicated_monthly', 'label' => 'ScalePixel Dedicated Cloud — Monthly (₹199 / mo)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'dedicated_annual'     => ['slug' => 'sp_dedicated_annual', 'label' => 'ScalePixel Dedicated Cloud — Annual (₹1,990 / yr)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'sp_3year'             => ['slug' => 'sp_3year', 'label' => 'ScalePixel Enterprise — 3 Years (₹4,999 / 3 yrs)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'enterprise_3year'     => ['slug' => 'sp_3year', 'label' => 'ScalePixel Enterprise — 3 Years (₹4,999 / 3 yrs)', 'monthly_quota' => 0, 'max_file_mb' => 50],
             'agency10_monthly'     => ['slug' => 'agency10_monthly', 'label' => 'Agency 10 Sites Monthly', 'monthly_quota' => 0, 'max_file_mb' => 50],
             'agency10_annual'      => ['slug' => 'agency10_annual', 'label' => 'Agency 10 Sites Annual', 'monthly_quota' => 0, 'max_file_mb' => 50],
             'agency10'             => ['slug' => 'agency10', 'label' => 'Agency 10 Sites', 'monthly_quota' => 0, 'max_file_mb' => 50],
@@ -382,8 +390,12 @@ class ScalePixelLicenseGuard {
         // Allow optional explicit env overrides for live WC product IDs
         $envMap = [
             'sp_starter_monthly'   => getenv('SCALEPIXEL_WC_PRODUCT_STARTER'),
+            'sp_starter_annual'    => getenv('SCALEPIXEL_WC_PRODUCT_STARTER_ANNUAL'),
             'sp_pro_monthly'       => getenv('SCALEPIXEL_WC_PRODUCT_PRO'),
+            'sp_pro_annual'        => getenv('SCALEPIXEL_WC_PRODUCT_PRO_ANNUAL'),
             'sp_dedicated_monthly' => getenv('SCALEPIXEL_WC_PRODUCT_DEDICATED'),
+            'sp_dedicated_annual'  => getenv('SCALEPIXEL_WC_PRODUCT_DEDICATED_ANNUAL'),
+            'sp_3year'             => getenv('SCALEPIXEL_WC_PRODUCT_3YEAR'),
         ];
         if (!empty($envMap[$targetPlanSlug]) && ctype_digit((string)$envMap[$targetPlanSlug])) {
             return self::getLicenseServerUrl() . '/?' . http_build_query([
@@ -398,7 +410,7 @@ class ScalePixelLicenseGuard {
         if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < 300) {
             $map = self::readJsonFile($cacheFile);
         }
-        if (empty($map['plans'])) {
+        if (empty($map['plans']) || empty($map['plans'][$targetPlanSlug]['product_id'])) {
             $resp = self::httpRequest('GET', self::getApiBaseUrl() . '/checkout-map?product_slug=' . urlencode(self::PRODUCT_SLUG));
             if ($resp['ok']) {
                 $decoded = json_decode($resp['body'], true);

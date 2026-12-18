@@ -202,7 +202,7 @@ require_once __DIR__ . '/includes/header.php';
                 <?= sp_icon('shield-check', '', 16) ?>
                 <span>Activate License</span>
             </button>
-            <a href="license-checkout.php?plan=pro_49" class="sp-btn">
+            <a href="index.php#pricing" class="sp-btn">
                 <span>Choose Plan</span>
             </a>
         </form>

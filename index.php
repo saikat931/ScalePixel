@@ -198,20 +198,28 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- Developer API Plans -->
 <section aria-labelledby="pricing-heading" id="pricing">
-    <div style="display: grid; gap: 6px; margin-bottom: 16px;">
-        <span class="sp-eyebrow"><?= sp_icon('key', '', 13) ?> Developer API Plans</span>
-        <h2 id="pricing-heading">Transparent developer pricing</h2>
-        <p style="color: var(--sp-text-secondary);">Instant API key activation from prototypes to dedicated enterprise throughput.</p>
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px;">
+        <div style="display: grid; gap: 6px;">
+            <span class="sp-eyebrow"><?= sp_icon('key', '', 13) ?> Developer API Plans</span>
+            <h2 id="pricing-heading">Transparent developer pricing</h2>
+            <p style="color: var(--sp-text-secondary);">7 flexible plans across Monthly, Annual, and 3-Year Enterprise licensing via SSR License Server.</p>
+        </div>
+
+        <div class="sp-tabs" role="tablist" aria-label="Billing cycle" id="billing-tabs" style="grid-template-columns: repeat(3, minmax(0, 1fr)); min-width: min(100%, 340px);">
+            <button type="button" class="sp-tab" role="tab" aria-selected="true" data-billing="monthly">Monthly</button>
+            <button type="button" class="sp-tab" role="tab" aria-selected="false" data-billing="annual">Annual</button>
+            <button type="button" class="sp-tab" role="tab" aria-selected="false" data-billing="3year">3 Years</button>
+        </div>
     </div>
 
-    <div class="sp-grid-3">
+    <div class="sp-grid-3" id="pricing-tiers-grid">
         <div class="sp-glass sp-pricing-card">
             <div style="display: grid; gap: 14px;">
                 <div>
                     <h4>Developer Starter</h4>
                     <p class="sp-helper" style="margin-top: 4px;">Ideal for indie apps, prototypes, and personal tools.</p>
                 </div>
-                <div class="sp-price">&#8377;9 <span>/ month</span></div>
+                <div class="sp-price" id="price-starter">&#8377;9 <span>/ month</span></div>
                 <ul class="sp-feature-list">
                     <li><?= sp_icon('check', '', 16) ?><span><strong>10,000</strong> image requests / month</span></li>
                     <li><?= sp_icon('check', '', 16) ?><span>Max <strong>15 MB</strong> per upload file</span></li>
@@ -220,7 +228,7 @@ require_once __DIR__ . '/includes/header.php';
                     <li><?= sp_icon('check', '', 16) ?><span>Anti-shell &amp; magic-byte protection</span></li>
                 </ul>
             </div>
-            <a href="license-checkout.php?plan=starter_9" class="sp-btn">Get Starter Key (&#8377;9/mo)</a>
+            <a href="license-checkout.php?plan=sp_starter_monthly" id="cta-starter" class="sp-btn">Get Starter Key (&#8377;9/mo)</a>
         </div>
 
         <div class="sp-glass sp-pricing-card is-featured">
@@ -230,7 +238,7 @@ require_once __DIR__ . '/includes/header.php';
                     <span class="sp-badge sp-badge-accent">Popular</span>
                 </div>
                 <p class="sp-helper">For commercial platforms, startups, and high-growth apps.</p>
-                <div class="sp-price" style="color: var(--sp-accent);">&#8377;49 <span>/ month</span></div>
+                <div class="sp-price" id="price-pro" style="color: var(--sp-accent);">&#8377;49 <span>/ month</span></div>
                 <ul class="sp-feature-list">
                     <li><?= sp_icon('check', '', 16) ?><span><strong>100,000</strong> image requests / month</span></li>
                     <li><?= sp_icon('check', '', 16) ?><span>Max <strong>35 MB</strong> per upload file</span></li>
@@ -240,7 +248,7 @@ require_once __DIR__ . '/includes/header.php';
                     <li><?= sp_icon('check', '', 16) ?><span>Parallel batch upload support</span></li>
                 </ul>
             </div>
-            <a href="license-checkout.php?plan=pro_49" class="sp-btn sp-btn-primary">Get Pro Key (&#8377;49/mo)</a>
+            <a href="license-checkout.php?plan=sp_pro_monthly" id="cta-pro" class="sp-btn sp-btn-primary">Get Pro Key (&#8377;49/mo)</a>
         </div>
 
         <div class="sp-glass sp-pricing-card">
@@ -249,7 +257,7 @@ require_once __DIR__ . '/includes/header.php';
                     <h4>ScalePixel Dedicated Cloud</h4>
                     <p class="sp-helper" style="margin-top: 4px;">For high-scale enterprise platforms and SaaS ecosystems.</p>
                 </div>
-                <div class="sp-price">&#8377;199 <span>/ month</span></div>
+                <div class="sp-price" id="price-dedicated">&#8377;199 <span>/ month</span></div>
                 <ul class="sp-feature-list">
                     <li><?= sp_icon('check', '', 16) ?><span><strong>Unlimited</strong> compressions &amp; conversions</span></li>
                     <li><?= sp_icon('check', '', 16) ?><span>Dedicated isolated memory queue</span></li>
@@ -258,10 +266,74 @@ require_once __DIR__ . '/includes/header.php';
                     <li><?= sp_icon('check', '', 16) ?><span>99.99% Uptime SLA &amp; Developer Support</span></li>
                 </ul>
             </div>
-            <a href="license-checkout.php?plan=dedicated" class="sp-btn">Deploy Dedicated Key</a>
+            <a href="license-checkout.php?plan=sp_dedicated_monthly" id="cta-dedicated" class="sp-btn">Deploy Dedicated Key (&#8377;199/mo)</a>
+        </div>
+    </div>
+
+    <div id="pricing-3year-panel" hidden>
+        <div class="sp-glass sp-pricing-card is-featured" style="max-width: 560px;">
+            <div style="display: grid; gap: 14px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <h4>ScalePixel Enterprise &mdash; 3 Years</h4>
+                    <span class="sp-badge sp-badge-accent">3-Year Lock-In</span>
+                </div>
+                <p class="sp-helper">Full Unlimited Cloud &amp; multi-site SaaS licensing locked in for 36 months (1,095 days).</p>
+                <div class="sp-price" style="color: var(--sp-accent);">&#8377;4,999 <span>/ 3 years</span></div>
+                <ul class="sp-feature-list">
+                    <li><?= sp_icon('check', '', 16) ?><span><strong>Unlimited</strong> compressions &amp; conversions</span></li>
+                    <li><?= sp_icon('check', '', 16) ?><span>Up to <strong>50 MB</strong> per file &amp; <strong>999</strong> licensed deployments</span></li>
+                    <li><?= sp_icon('check', '', 16) ?><span>3 full years validity with Ed25519 offline signature protection</span></li>
+                    <li><?= sp_icon('check', '', 16) ?><span>Priority enterprise support &amp; zero price hikes</span></li>
+                </ul>
+            </div>
+            <a href="license-checkout.php?plan=sp_3year" id="cta-3year" class="sp-btn sp-btn-primary">Get 3-Year Enterprise Pass (&#8377;4,999)</a>
         </div>
     </div>
 </section>
+<script>
+(() => {
+    const tabs = document.querySelectorAll('#billing-tabs [data-billing]');
+    const grid = document.getElementById('pricing-tiers-grid');
+    const triPanel = document.getElementById('pricing-3year-panel');
+    if (!tabs.length || !grid || !triPanel) return;
+
+    const presets = {
+        monthly: {
+            starter:   { price: '&#8377;9 <span>/ month</span>',   href: 'license-checkout.php?plan=sp_starter_monthly',   cta: 'Get Starter Key (&#8377;9/mo)' },
+            pro:       { price: '&#8377;49 <span>/ month</span>',  href: 'license-checkout.php?plan=sp_pro_monthly',       cta: 'Get Pro Key (&#8377;49/mo)' },
+            dedicated: { price: '&#8377;199 <span>/ month</span>', href: 'license-checkout.php?plan=sp_dedicated_monthly', cta: 'Deploy Dedicated Key (&#8377;199/mo)' }
+        },
+        annual: {
+            starter:   { price: '&#8377;89 <span>/ year</span>',    href: 'license-checkout.php?plan=sp_starter_annual',   cta: 'Get Starter Annual (&#8377;89/yr)' },
+            pro:       { price: '&#8377;490 <span>/ year</span>',   href: 'license-checkout.php?plan=sp_pro_annual',       cta: 'Get Pro Annual (&#8377;490/yr)' },
+            dedicated: { price: '&#8377;1,990 <span>/ year</span>', href: 'license-checkout.php?plan=sp_dedicated_annual', cta: 'Deploy Dedicated Annual (&#8377;1,990/yr)' }
+        }
+    };
+
+    function applyBilling(cycle) {
+        tabs.forEach((btn) => btn.setAttribute('aria-selected', String(btn.dataset.billing === cycle)));
+        if (cycle === '3year') {
+            grid.hidden = true;
+            triPanel.hidden = false;
+            return;
+        }
+        triPanel.hidden = true;
+        grid.hidden = false;
+        const cfg = presets[cycle] || presets.monthly;
+        ['starter', 'pro', 'dedicated'].forEach((tier) => {
+            const pEl = document.getElementById('price-' + tier);
+            const cEl = document.getElementById('cta-' + tier);
+            if (pEl) pEl.innerHTML = cfg[tier].price;
+            if (cEl) {
+                cEl.setAttribute('href', cfg[tier].href);
+                cEl.innerHTML = cfg[tier].cta;
+            }
+        });
+    }
+
+    tabs.forEach((btn) => btn.addEventListener('click', () => applyBilling(btn.dataset.billing)));
+})();
+</script>
 
 <!-- Core Capabilities -->
 <section aria-labelledby="capabilities-heading">
