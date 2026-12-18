@@ -10,9 +10,10 @@
 
 class ScalePixelLicenseGuard {
 
-    const PRODUCT_SLUG  = 'scalepixel';
-    const VERIFY_EVERY  = 300;     // Re-verify with ssr-license-server every 5 minutes in background.
-    const MAX_TOKEN_AGE = 1814400; // 21 days offline grace window if server is temporarily unreachable.
+    const PRODUCT_SLUG            = 'scalepixel';
+    const DEFAULT_LIVE_SERVER_URL = 'https://reliable-darkred-camel-74.hostingersite.com';
+    const VERIFY_EVERY            = 300;     // Re-verify with ssr-license-server every 5 minutes in background.
+    const MAX_TOKEN_AGE           = 1814400; // 21 days offline grace window if server is temporarily unreachable.
 
     private static $storageDir = __DIR__ . '/../storage';
 
@@ -71,14 +72,18 @@ class ScalePixelLicenseGuard {
     }
 
     /**
-     * Resolve base URL of ssr-license-server (env var for live, or /ssr-license-server on same host).
+     * Resolve base URL of ssr-license-server (env override, local XAMPP sibling, or live Hostinger WP site).
      */
     public static function getLicenseServerUrl(): string {
         $env = getenv('SCALEPIXEL_LICENSE_SERVER_URL');
         if (is_string($env) && trim($env) !== '') {
             return rtrim(trim($env), '/');
         }
-        return self::getHostOrigin() . '/ssr-license-server';
+        $host = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'))[0]);
+        if ($host === 'localhost' || $host === '127.0.0.1' || $host === '::1') {
+            return self::getHostOrigin() . '/ssr-license-server';
+        }
+        return self::DEFAULT_LIVE_SERVER_URL;
     }
 
     public static function getApiBaseUrl(): string {
