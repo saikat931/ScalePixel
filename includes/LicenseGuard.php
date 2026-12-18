@@ -307,6 +307,12 @@ class ScalePixelLicenseGuard {
         }
 
         $planSpec = self::getPlanEntitlements((string)($payload['plan'] ?? ''));
+        if (array_key_exists('monthly_quota', $payload) && is_numeric($payload['monthly_quota'])) {
+            $planSpec['monthly_quota'] = max(0, (int)$payload['monthly_quota']);
+        }
+        if (!empty($payload['max_file_mb']) && is_numeric($payload['max_file_mb']) && (int)$payload['max_file_mb'] > 0) {
+            $planSpec['max_file_mb'] = (int)$payload['max_file_mb'];
+        }
         return [
             'valid'   => true,
             'state'   => 'active',
