@@ -281,7 +281,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="sp-price" style="color: var(--sp-accent);">&#8377;4,999 <span>/ 3 years</span></div>
                 <ul class="sp-feature-list">
                     <li><?= sp_icon('check', '', 16) ?><span><strong>Unlimited</strong> compressions &amp; conversions</span></li>
-                    <li><?= sp_icon('check', '', 16) ?><span>Up to <strong>50 MB</strong> per file &amp; <strong>999</strong> licensed deployments</span></li>
+                    <li><?= sp_icon('check', '', 16) ?><span>Up to <strong>50 MB</strong> per file &amp; <strong>10</strong> licensed sites</span></li>
                     <li><?= sp_icon('check', '', 16) ?><span>3 full years validity with Ed25519 offline signature protection</span></li>
                     <li><?= sp_icon('check', '', 16) ?><span>Priority enterprise support &amp; zero price hikes</span></li>
                 </ul>
