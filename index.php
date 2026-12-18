@@ -220,7 +220,7 @@ require_once __DIR__ . '/includes/header.php';
                     <li><?= sp_icon('check', '', 16) ?><span>Anti-shell &amp; magic-byte protection</span></li>
                 </ul>
             </div>
-            <a href="api-dashboard.php?plan=starter_9" class="sp-btn">Get Starter Key (&#8377;9/mo)</a>
+            <a href="license-checkout.php?plan=starter_9" class="sp-btn">Get Starter Key (&#8377;9/mo)</a>
         </div>
 
         <div class="sp-glass sp-pricing-card is-featured">
@@ -240,7 +240,7 @@ require_once __DIR__ . '/includes/header.php';
                     <li><?= sp_icon('check', '', 16) ?><span>Parallel batch upload support</span></li>
                 </ul>
             </div>
-            <a href="api-dashboard.php?plan=pro_49" class="sp-btn sp-btn-primary">Get Pro Key (&#8377;49/mo)</a>
+            <a href="license-checkout.php?plan=pro_49" class="sp-btn sp-btn-primary">Get Pro Key (&#8377;49/mo)</a>
         </div>
 
         <div class="sp-glass sp-pricing-card">
@@ -258,7 +258,7 @@ require_once __DIR__ . '/includes/header.php';
                     <li><?= sp_icon('check', '', 16) ?><span>99.99% Uptime SLA &amp; Developer Support</span></li>
                 </ul>
             </div>
-            <a href="api-dashboard.php?plan=dedicated" class="sp-btn">Deploy Dedicated Key</a>
+            <a href="license-checkout.php?plan=dedicated" class="sp-btn">Deploy Dedicated Key</a>
         </div>
     </div>
 </section>

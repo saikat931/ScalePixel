@@ -106,6 +106,28 @@ class ScalePixelAuth {
     }
 
     /**
+     * Register or update an API key pair issued by the License Server.
+     */
+    public static function registerLicensedKey(string $sourceKey, string $secretKey, string $appName, string $plan, string $licenseToken, string $licenseId, int $rateLimit = 100000): void {
+        $keys = self::getKeys();
+        $existing = $keys[$sourceKey] ?? [];
+        $keys[$sourceKey] = [
+            'name'          => htmlspecialchars(trim($appName)),
+            'secret'        => $secretKey,
+            'plan'          => $plan,
+            'created_at'    => $existing['created_at'] ?? date('Y-m-d H:i:s'),
+            'active'        => true,
+            'rate_limit'    => $rateLimit,
+            'total_calls'   => $existing['total_calls'] ?? 0,
+            'bytes_saved'   => $existing['bytes_saved'] ?? 0,
+            'last_used'     => $existing['last_used'] ?? null,
+            'license_id'    => $licenseId,
+            'license_token' => $licenseToken,
+        ];
+        file_put_contents(self::$keysFile, json_encode($keys, JSON_PRETTY_PRINT));
+    }
+
+    /**
      * Authenticate an incoming API request
      * Checks headers, bearer token, and query params
      */

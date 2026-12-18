@@ -8,6 +8,17 @@ if (empty($_SESSION['csrf_token'])) {
 
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/Auth.php';
+require_once __DIR__ . '/includes/LicenseGuard.php';
+
+$licenseFlashError = $_SESSION['sp_license_flash_error'] ?? null;
+$licenseFlashKey = $_SESSION['sp_license_flash_key'] ?? null;
+unset($_SESSION['sp_license_flash_error'], $_SESSION['sp_license_flash_key']);
+
+$activeSiteLicense = ScalePixelLicenseGuard::getActiveSiteLicense();
+$activeLicenseStatus = null;
+if ($activeSiteLicense && !empty($activeSiteLicense['token'])) {
+    $activeLicenseStatus = ScalePixelLicenseGuard::verifyToken($activeSiteLicense['token']);
+}
 
 $createdKey = null;
 $errorMsg = null;
@@ -38,7 +49,9 @@ $activeNav = 'keys';
 $pageEyebrow = 'Developer Infrastructure';
 $pageHeading = 'API keys & access tokens';
 $pageSubtitle = 'Generate and manage Source Key and Secret Key pairs for backend servers, mobile apps, and automated pipelines.';
-$headerActionsHtml = '<a href="docs.php" class="sp-btn">' . sp_icon('book-open', '', 16) . '<span>View API Docs</span></a>';
+$headerActionsHtml =
+    '<a href="license-checkout.php?plan=' . urlencode($selectedPlan) . '" class="sp-btn sp-btn-primary">' . sp_icon('shield-check', '', 16) . '<span>Subscribe via License Server</span></a>' .
+    '<a href="docs.php" class="sp-btn">' . sp_icon('book-open', '', 16) . '<span>View API Docs</span></a>';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -58,6 +71,61 @@ require_once __DIR__ . '/includes/header.php';
         <span class="sp-metric-value"><?= number_format($totalMbSaved, 2) ?> MB</span>
     </div>
 </section>
+
+<?php if ($licenseFlashError): ?>
+    <div class="sp-alert sp-state-error" role="alert">
+        <?= sp_icon('alert-circle', '', 18) ?>
+        <span><?= htmlspecialchars($licenseFlashError, ENT_QUOTES, 'UTF-8') ?></span>
+    </div>
+<?php endif; ?>
+
+<?php if ($licenseFlashKey): ?>
+    <section class="sp-glass" style="border-color: rgba(168, 197, 139, 0.45);" aria-live="polite">
+        <div class="sp-card-header" style="margin-bottom: 12px;">
+            <h3 class="sp-card-title sp-state-success">
+                <?= sp_icon('check-circle-2', 'sp-state-success', 20) ?>
+                <span>License Server Subscription Activated (<?= htmlspecialchars($licenseFlashKey['plan_label'], ENT_QUOTES, 'UTF-8') ?>)</span>
+            </h3>
+            <span class="sp-badge sp-badge-success">ES256 Verified</span>
+        </div>
+        <p style="color: var(--sp-text-secondary); margin-bottom: 14px;">
+            License <code><?= htmlspecialchars($licenseFlashKey['license_id'], ENT_QUOTES, 'UTF-8') ?></code> is verified and active until <?= date('Y-m-d', (int)$licenseFlashKey['expires_at']) ?>.
+        </p>
+        <div class="sp-grid-2">
+            <div class="sp-field">
+                <span class="sp-label">Source Key (Public)</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="text" readonly class="sp-input" value="<?= htmlspecialchars($licenseFlashKey['source_key'], ENT_QUOTES, 'UTF-8') ?>">
+                    <button type="button" class="sp-btn sp-btn-sm" data-copy="<?= htmlspecialchars($licenseFlashKey['source_key'], ENT_QUOTES, 'UTF-8') ?>"><?= sp_icon('copy', '', 15) ?><span>Copy</span></button>
+                </div>
+            </div>
+            <div class="sp-field">
+                <span class="sp-label">Secret Key (Private)</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="text" readonly class="sp-input" value="<?= htmlspecialchars($licenseFlashKey['secret_key'], ENT_QUOTES, 'UTF-8') ?>">
+                    <button type="button" class="sp-btn sp-btn-primary sp-btn-sm" data-copy="<?= htmlspecialchars($licenseFlashKey['secret_key'], ENT_QUOTES, 'UTF-8') ?>"><?= sp_icon('copy', '', 15) ?><span>Copy</span></button>
+                </div>
+            </div>
+        </div>
+    </section>
+<?php elseif ($activeLicenseStatus && !empty($activeLicenseStatus['valid'])): ?>
+    <?php $c = $activeLicenseStatus['claims']; $used = ScalePixelLicenseGuard::getMonthlyUsage((string)$c['lic']); ?>
+    <section class="sp-glass" aria-label="Active signed license status">
+        <div class="sp-card-header" style="margin-bottom: 8px;">
+            <h3 class="sp-card-title">
+                <?= sp_icon('shield-check', '', 18) ?>
+                <span>Active Signed License: <?= htmlspecialchars((string)($c['plan_label'] ?? $c['plan']), ENT_QUOTES, 'UTF-8') ?></span>
+            </h3>
+            <span class="sp-badge sp-badge-success">ES256 Valid</span>
+        </div>
+        <p class="sp-helper">
+            License <code><?= htmlspecialchars((string)$c['lic'], ENT_QUOTES, 'UTF-8') ?></code> &bull;
+            Domain: <code><?= htmlspecialchars((string)($c['domain'] ?? '*'), ENT_QUOTES, 'UTF-8') ?></code> &bull;
+            Monthly usage: <strong><?= number_format($used) ?></strong><?= !empty($c['monthly_quota']) ? ' / ' . number_format((int)$c['monthly_quota']) : ' (Unlimited)' ?> &bull;
+            Expires <?= date('Y-m-d', (int)$c['exp']) ?>
+        </p>
+    </section>
+<?php endif; ?>
 
 <!-- Alert for newly generated key -->
 <?php if ($createdKey): ?>

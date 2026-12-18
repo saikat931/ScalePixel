@@ -7,6 +7,9 @@ storage/temp/*
 .env
 storage/live_sites.json
 storage/admin.json
+storage/active_license.json
+storage/license_*
+license-server/storage/*
 *.log
 .DS_Store
 Thumbs.db

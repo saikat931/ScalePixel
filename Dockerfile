@@ -18,8 +18,9 @@ RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/Allo
 # Copy application files
 COPY . /var/www/html/
 
-# Configure permissions for storage (keys, ephemeral cache, live sites)
-RUN chown -R www-data:www-data /var/www/html/storage \
-    && chmod -R 775 /var/www/html/storage
+# Configure permissions for storage (keys, ephemeral cache, live sites, license server)
+RUN mkdir -p /var/www/html/storage/temp /var/www/html/license-server/storage/keys \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/license-server/storage \
+    && chmod -R 775 /var/www/html/storage /var/www/html/license-server/storage
 
 EXPOSE 80

@@ -24,6 +24,7 @@ require_once __DIR__ . '/../../includes/Security.php';
 require_once __DIR__ . '/../../includes/ImageProcessor.php';
 require_once __DIR__ . '/../../includes/Auth.php';
 require_once __DIR__ . '/../../includes/LiveSites.php';
+require_once __DIR__ . '/../../includes/LicenseGuard.php';
 
 // IP Rate Limiting (Anti-DoS Protection)
 try {
@@ -59,6 +60,18 @@ if (!empty($_FILES['file']) && $_FILES['file']['error'] === UPLOAD_ERR_OK) {
 if (!$tempSourceFile || !file_exists($tempSourceFile)) {
     http_response_code(400);
     echo json_encode(['status' => 'error', 'message' => 'No file uploaded for conversion.']);
+    exit;
+}
+
+// Fast SSR License Filter (< 1 ms ES256 signature, revocation & quota check)
+$licenseCheck = ScalePixelLicenseGuard::requireValidForRequest($auth, (int)@filesize($tempSourceFile));
+if (!$licenseCheck['allowed']) {
+    http_response_code($licenseCheck['http_code'] ?? 403);
+    echo json_encode([
+        'status'  => 'error',
+        'code'    => $licenseCheck['code'] ?? 'LICENSE_ERROR',
+        'message' => $licenseCheck['error'],
+    ]);
     exit;
 }
 
