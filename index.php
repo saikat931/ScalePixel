@@ -51,15 +51,15 @@ require_once __DIR__ . '/includes/header.php';
                 <?= sp_icon('upload-cloud', '', 34) ?>
             </div>
             <h2>Drop your images here</h2>
-            <p class="sp-helper">Supported: JPG, PNG, WEBP, AVIF, GIF, BMP, ICO &bull; Max 25 MB per file</p>
-            <div class="sp-pill-row" aria-hidden="true">
-                <span class="sp-pill">JPG</span>
-                <span class="sp-pill">PNG</span>
-                <span class="sp-pill">WEBP</span>
-                <span class="sp-pill">AVIF</span>
-                <span class="sp-pill">GIF</span>
-                <span class="sp-pill">BMP</span>
-                <span class="sp-pill">ICO</span>
+            <p class="sp-helper">Supported: JPG, PNG, WEBP, AVIF, GIF, BMP, ICO &bull; Max 25 MB per file &bull; Click a format to convert</p>
+            <div class="sp-pill-row" role="group" aria-label="Choose target format">
+                <button type="button" class="sp-pill sp-pill-btn" data-format="jpeg" aria-pressed="false">JPG</button>
+                <button type="button" class="sp-pill sp-pill-btn" data-format="png" aria-pressed="false">PNG</button>
+                <button type="button" class="sp-pill sp-pill-btn" data-format="webp" aria-pressed="false">WEBP</button>
+                <button type="button" class="sp-pill sp-pill-btn" data-format="avif" aria-pressed="false">AVIF</button>
+                <button type="button" class="sp-pill sp-pill-btn" data-format="gif" aria-pressed="false">GIF</button>
+                <button type="button" class="sp-pill sp-pill-btn" data-format="bmp" aria-pressed="false">BMP</button>
+                <button type="button" class="sp-pill sp-pill-btn" data-format="ico" aria-pressed="false">ICO</button>
             </div>
             <button type="button" class="sp-btn sp-btn-primary sp-btn-sm" id="browse-btn" style="margin-top: 18px;">
                 <?= sp_icon('file-image', '', 15) ?>
@@ -87,6 +87,8 @@ require_once __DIR__ . '/includes/header.php';
                     <option value="webp">WebP (.webp) — Modern Web</option>
                     <option value="avif">AVIF (.avif) — Ultra High Density</option>
                     <option value="png">PNG (.png) — Graphics &amp; Alpha</option>
+                    <option value="gif">GIF (.gif) — Simple Graphics</option>
+                    <option value="bmp">BMP (.bmp) — Bitmap Image</option>
                     <option value="ico">ICO (.ico) — Favicon 32&times;32</option>
                 </select>
             </div>

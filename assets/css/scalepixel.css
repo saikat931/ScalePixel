@@ -793,6 +793,24 @@
     color: var(--sp-accent);
   }
 
+  .sp-pill-btn {
+    cursor: pointer;
+    transition: background var(--sp-motion), border-color var(--sp-motion), color var(--sp-motion), transform var(--sp-motion);
+  }
+
+  .sp-pill-btn:hover {
+    background: rgba(61, 59, 42, 0.45);
+    border-color: rgba(214, 184, 156, 0.5);
+    color: var(--sp-text);
+  }
+
+  .sp-pill-btn[aria-pressed='true'] {
+    background: var(--sp-accent);
+    border-color: var(--sp-accent);
+    color: var(--sp-on-accent);
+    font-weight: 600;
+  }
+
   /* Form Fields */
   .sp-form-stack {
     display: grid;
@@ -1740,6 +1758,7 @@
     .sp-nav-link[aria-current='page'] {
       outline: 2px solid Highlight;
     }
+
     .sp-logo-wordmark span {
       background: none;
       color: CanvasText;

@@ -162,6 +162,7 @@
   const dropZone = document.getElementById('drop-zone');
   const fileInput = document.getElementById('file-input');
   const browseBtn = document.getElementById('browse-btn');
+  const formatPills = Array.from(document.querySelectorAll('.sp-pill-btn[data-format]'));
   const modeTabs = Array.from(document.querySelectorAll('.sp-tab[data-mode]'));
   const qualitySlider = document.getElementById('quality-slider');
   const qualityVal = document.getElementById('quality-val');
@@ -188,8 +189,17 @@
   if (!dropZone || !fileInput) return;
 
   let currentMode = 'auto';
+  let lastUploadedFiles = [];
   const sessionItems = [];
   const objectUrls = [];
+
+  function syncFormatPills(selectedFormat) {
+    formatPills.forEach((pill) => {
+      const active = pill.dataset.format === selectedFormat;
+      pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      pill.classList.toggle('sp-pill-accent', active);
+    });
+  }
 
   const MODE_DESCRIPTIONS = {
     auto: 'Auto Smart balances file size and clarity (WebP for PNG transparency, JPEG for photos).',
@@ -237,6 +247,7 @@
 
     if (qualityVal) qualityVal.textContent = `${qualitySlider.value}%`;
     syncRangeProgress(qualitySlider);
+    syncFormatPills(formatSelect.value);
   }
 
   function selectTab(tab) {
@@ -278,8 +289,39 @@
 
   // Dropzone events (keyboard + click + drag & drop)
   dropZone.addEventListener('click', (e) => {
-    if (e.target.closest('#browse-btn')) return;
+    if (e.target.closest('#browse-btn, .sp-pill-btn')) return;
     fileInput.click();
+  });
+
+  if (formatSelect) {
+    syncFormatPills(formatSelect.value);
+    formatSelect.addEventListener('change', () => {
+      syncFormatPills(formatSelect.value);
+    });
+  }
+
+  formatPills.forEach((pill) => {
+    pill.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const targetFormat = pill.dataset.format;
+      if (!targetFormat || !formatSelect) return;
+
+      const convertTab = modeTabs.find((t) => t.dataset.mode === 'convert');
+      if (convertTab) {
+        selectTab(convertTab);
+      }
+
+      formatSelect.value = targetFormat;
+      syncFormatPills(targetFormat);
+
+      const label = pill.textContent.trim();
+      if (lastUploadedFiles.length > 0) {
+        showToast(`Converting ${lastUploadedFiles.length} image(s) to ${label}...`);
+        await handleFiles(lastUploadedFiles);
+      } else {
+        showToast(`Target format set to ${label}. Drop or browse an image to convert.`);
+      }
+    });
   });
 
   if (browseBtn) {
@@ -290,6 +332,7 @@
   }
 
   dropZone.addEventListener('keydown', (e) => {
+    if (e.target !== dropZone) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       fileInput.click();
@@ -327,6 +370,7 @@
   if (clearQueueBtn) {
     clearQueueBtn.addEventListener('click', () => {
       sessionItems.length = 0;
+      lastUploadedFiles = [];
       while (objectUrls.length) {
         URL.revokeObjectURL(objectUrls.pop());
       }
@@ -343,11 +387,15 @@
   }
 
   async function handleFiles(files) {
+    const fileList = Array.from(files);
+    if (fileList.length === 0) return;
+    lastUploadedFiles = fileList;
+
     if (queueEmpty) queueEmpty.hidden = true;
     if (clearQueueBtn) clearQueueBtn.disabled = false;
 
-    for (let i = 0; i < files.length; i++) {
-      await processSingleFile(files[i]);
+    for (let i = 0; i < fileList.length; i++) {
+      await processSingleFile(fileList[i]);
     }
   }
 
