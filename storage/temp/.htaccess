@@ -1,7 +1,10 @@
 # Strict Anti-Execution Lockdown for Ephemeral Image Cache
-# Prevents any PHP, CGI, Perl, ASP script execution even if a polyglot file is present
+# Compatible with both dedicated Apache/Docker and shared hosting (InfinityFree)
 
-# 1. Disable PHP engine
+# 1. Disable directory browsing
+Options -Indexes
+
+# 2. Disable PHP engine if mod_php is active
 <IfModule mod_php.c>
     php_flag engine off
 </IfModule>
@@ -12,12 +15,18 @@
     php_flag engine off
 </IfModule>
 
-# 2. Neutralize all script handlers and force static plain-file serving
-RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .asp .aspx .sh .bash .py
-RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .asp .aspx .sh .bash .py
-SetHandler default-handler
+# 3. Block direct access to any script or hidden file inside temp cache
+<FilesMatch "\.(?i:php\d*|phtml|phps|phar|cgi|pl|asp|aspx|sh|bash|py|htaccess)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
 
-# 3. Prevent MIME-sniffing attacks & Allow Cross-Origin Image Fetch & Direct Download
+# 4. Prevent MIME-sniffing attacks & Allow Cross-Origin Image Fetch & Direct Download
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
     Header set Access-Control-Allow-Origin "*"
@@ -26,13 +35,9 @@ SetHandler default-handler
     Header set Access-Control-Expose-Headers "Content-Length, Content-Type, Content-Disposition"
 </IfModule>
 
-# 4. Disable Directory Browsing and Script Execution
-Options -Indexes -ExecCGI
-
 # 5. Smart Fallback for Ephemeral Storage: Route missing files to serve.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^(.*)$ ../../api/v1/serve.php?file=$1 [QSA,L]
 </IfModule>
-
