@@ -1,34 +1,41 @@
-name: Deploy ScalePixel to AWS
+name: Deploy ScalePixel to InfinityFree
 
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: infinityfree-deploy
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Deploy to AWS via SSH
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.AWS_HOST }}
-        username: ${{ secrets.AWS_USER }}
-        key: ${{ secrets.AWS_SSH_KEY }}
-        port: 22
-        script: |
-          # Navigate to web root
-          cd /var/www/html/ScalePixel || (mkdir -p /var/www/html/ScalePixel && cd /var/www/html/ScalePixel && git clone https://github.com/saikat931/ScalePixel.git .)
-          
-          # Pull latest commits
-          git pull origin main
-          
-          # Ensure correct permissions for temporary image storage
-          sudo chown -R www-data:www-data storage/temp
-          sudo chmod -R 775 storage/temp
-          
-          # Reload web server
-          sudo systemctl reload apache2 || sudo systemctl reload httpd
+      - name: Deploy via encrypted FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          server-dir: /htdocs/
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.github/**
+            **/Dockerfile
+            **/README.md
+            **/.env
+            storage/admin.json
+            storage/live_sites.json
+            storage/active_license.json
+            storage/license_*
+            storage/temp/comp_*
+            storage/temp/conv_*
+            storage/temp/sp_*
