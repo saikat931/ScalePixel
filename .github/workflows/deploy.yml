@@ -12,39 +12,169 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install lftp
-        run: sudo apt-get update && sudo apt-get install -y lftp
-
-      - name: Deploy to InfinityFree via lftp
+      - name: Deploy to InfinityFree via verified FTP
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" << 'EOF'
-          set ftp:ssl-allow false
-          set ftp:passive-mode true
-          set xfer:clobber true
-          set net:timeout 15
-          set net:max-retries 3
-          set net:reconnect-interval-base 3
-          set cmd:fail-exit true
-          put index.php -o /htdocs/index.php.tmp
-          set cmd:fail-exit false
-          rm -f /htdocs/index.php
-          set cmd:fail-exit true
-          mv /htdocs/index.php.tmp /htdocs/index.php
-          ls -l /htdocs/index.php
-          set cmd:fail-exit false
-          rm -f /htdocs/live-sites.php
-          rm -f /htdocs/includes/LiveSites.php
-          rm -f /htdocs/.ftp-deploy-sync-state.json
-          set cmd:fail-exit true
-          mirror -R --no-perms --no-umask --parallel=1 --verbose --exclude '^\.git' --exclude '^includes/sodium_compat/' --exclude '^(Dockerfile|README\.md|\.env|\.ftp-deploy-sync-state\.json)$' --exclude '^storage/(admin|keys|live_sites|active_license|quota_usage)\.json$' --exclude '^storage/license_' --exclude '^storage/temp/(comp_|conv_|sp_)' ./ /htdocs/
-          bye
-          EOF
+          python3 - <<'PY'
+          import ftplib
+          import os
+          import posixpath
+          import ssl
+          import sys
+          import time
+
+          HOST = os.environ["FTP_SERVER"].strip()
+          USER = os.environ["FTP_USERNAME"].strip()
+          PASS = os.environ["FTP_PASSWORD"]
+          REMOTE_ROOT = "/htdocs"
+
+          ALWAYS_UPLOAD_EXT = {".php", ".js", ".css", ".htaccess", ".svg", ".json"}
+          SKIP_ROOT_FILES = {"Dockerfile", "README.md", ".env", ".ftp-deploy-sync-state.json"}
+          SKIP_STORAGE_FILES = {
+              "storage/admin.json",
+              "storage/keys.json",
+              "storage/live_sites.json",
+              "storage/active_license.json",
+              "storage/quota_usage.json",
+          }
+
+          def should_skip(rel):
+              if rel.startswith(".git"):
+                  return True
+              if rel in SKIP_ROOT_FILES or rel in SKIP_STORAGE_FILES:
+                  return True
+              if rel.startswith("storage/license_"):
+                  return True
+              if rel.startswith(("storage/temp/comp_", "storage/temp/conv_", "storage/temp/sp_")):
+                  return True
+              return False
+
+          def connect_ftp():
+              try:
+                  ftp = ftplib.FTP(timeout=25)
+                  ftp.connect(HOST, 21)
+                  ftp.login(USER, PASS)
+                  ftp.set_pasv(True)
+                  ftp.voidcmd("TYPE I")
+                  return ftp
+              except ftplib.error_perm as e:
+                  if "530" in str(e) and "encryption" in str(e).lower():
+                      ctx = ssl.create_default_context()
+                      ctx.check_hostname = False
+                      ctx.verify_mode = ssl.CERT_NONE
+                      ftps = ftplib.FTP_TLS(context=ctx, timeout=25)
+                      ftps.connect(HOST, 21)
+                      ftps.login(USER, PASS)
+                      ftps.prot_p()
+                      ftps.set_pasv(True)
+                      ftps.voidcmd("TYPE I")
+                      return ftps
+                  raise
+
+          def remote_size(ftp, rpath):
+              try:
+                  sz = ftp.size(rpath)
+                  return -1 if sz is None else int(sz)
+              except Exception:
+                  return -1
+
+          known_dirs = {"/"}
+          def ensure_dir(ftp, rdir):
+              if rdir in known_dirs:
+                  return
+              parts = [p for p in rdir.split("/") if p]
+              cur = ""
+              for p in parts:
+                  cur += "/" + p
+                  if cur in known_dirs:
+                      continue
+                  try:
+                      ftp.mkd(cur)
+                  except ftplib.error_perm:
+                      pass
+                  known_dirs.add(cur)
+
+          files_to_sync = []
+          for root, dirs, files in os.walk("."):
+              dirs[:] = sorted(d for d in dirs if not d.startswith(".git"))
+              for name in sorted(files):
+                  full = os.path.join(root, name)
+                  rel = os.path.relpath(full, ".").replace(os.sep, "/")
+                  if should_skip(rel):
+                      continue
+                  files_to_sync.append((full, rel))
+
+          # Put critical entrypoints first so homepage/header recover immediately
+          priority = {"index.php": 0, "includes/header.php": 1, "includes/footer.php": 2, "includes/UserSession.php": 3, "includes/LicenseGuard.php": 4}
+          files_to_sync.sort(key=lambda item: (priority.get(item[1], 10), item[1]))
+
+          ftp = connect_ftp()
+          for old_file in ("/htdocs/live-sites.php", "/htdocs/includes/LiveSites.php", "/htdocs/.ftp-deploy-sync-state.json"):
+              try:
+                  ftp.delete(old_file)
+                  print(f"Deleted {old_file}")
+              except Exception:
+                  pass
+
+          uploaded = 0
+          skipped = 0
+          for full, rel in files_to_sync:
+              local_sz = os.path.getsize(full)
+              rpath = posixpath.join(REMOTE_ROOT, rel)
+              rdir = posixpath.dirname(rpath)
+              _, ext = posixpath.splitext(rel)
+              is_core = (ext.lower() in ALWAYS_UPLOAD_EXT or rel.endswith(".htaccess")) and not rel.startswith("includes/sodium_compat/")
+
+              if not is_core:
+                  cur_sz = remote_size(ftp, rpath)
+                  if cur_sz == local_sz and cur_sz >= 0:
+                      skipped += 1
+                      continue
+
+              ok = False
+              for attempt in range(1, 4):
+                  try:
+                      ensure_dir(ftp, rdir)
+                      with open(full, "rb") as fh:
+                          ftp.storbinary(f"STOR {rpath}", fh)
+                      actual_sz = remote_size(ftp, rpath)
+                      if actual_sz == local_sz:
+                          ok = True
+                          uploaded += 1
+                          print(f"OK ({actual_sz} B): {rel}")
+                          break
+                      print(f"Size mismatch on {rel}: local={local_sz}, remote={actual_sz} (attempt {attempt})")
+                      try:
+                          ftp.delete(rpath)
+                      except Exception:
+                          pass
+                      time.sleep(1.0)
+                  except Exception as exc:
+                      print(f"Upload error on {rel} (attempt {attempt}): {exc}")
+                      try:
+                          ftp.close()
+                      except Exception:
+                          pass
+                      known_dirs.clear()
+                      known_dirs.add("/")
+                      time.sleep(1.5)
+                      ftp = connect_ftp()
+              if not ok:
+                  print(f"FATAL: failed to verify {rel} ({local_sz} B)")
+                  sys.exit(1)
+              time.sleep(0.05)
+
+          try:
+              ftp.quit()
+          except Exception:
+              pass
+          print(f"Deploy complete: {uploaded} uploaded & verified, {skipped} static files already matched size.")
+          PY
