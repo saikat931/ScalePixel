@@ -25,39 +25,18 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          python3 - <<'PY'
-          import os
-          def q(s):
-              return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$') + '"'
-          script = "\n".join([
-              "set cmd:fail-exit yes",
-              "set ftp:ssl-allow true",
-              "set ftp:ssl-force false",
-              "set ssl:verify-certificate no",
-              "set ftp:passive-mode true",
-              "set net:timeout 15",
-              "set net:max-retries 5",
-              "set net:reconnect-interval-base 3",
-              f"open -p 21 -u {q(os.environ['FTP_USERNAME'])},{q(os.environ['FTP_PASSWORD'])} {q(os.environ['FTP_SERVER'])}",
-              " ".join([
-                  "mirror -R --no-perms --no-umask --parallel=1 --verbose",
-                  "--exclude '^\\.git'",
-                  "--exclude '^(Dockerfile|README\\.md|\\.env|\\.ftp-deploy-sync-state\\.json)$'",
-                  "--exclude '^storage/(admin|keys|live_sites|active_license|quota_usage)\\.json$'",
-                  "--exclude '^storage/license_'",
-                  "--exclude '^storage/temp/(comp_|conv_|sp_)'",
-                  "./ /htdocs/"
-              ]),
-              "set cmd:fail-exit no",
-              "rm -f /htdocs/live-sites.php",
-              "rm -f /htdocs/includes/LiveSites.php",
-              "rm -f /htdocs/.ftp-deploy-sync-state.json",
-              "bye",
-              ""
-          ])
-          with open('/tmp/deploy.lftp', 'w') as f:
-              f.write(script)
-          os.chmod('/tmp/deploy.lftp', 0o600)
-          PY
-          lftp -f /tmp/deploy.lftp
-          rm -f /tmp/deploy.lftp
+          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" << 'EOF'
+          set ftp:ssl-allow true
+          set ssl:verify-certificate no
+          set ftp:passive-mode true
+          set net:timeout 20
+          set net:max-retries 5
+          set net:reconnect-interval-base 3
+          set cmd:fail-exit true
+          mirror -R --no-perms --no-umask --parallel=1 --verbose --exclude '^\.git' --exclude '^(Dockerfile|README\.md|\.env|\.ftp-deploy-sync-state\.json)$' --exclude '^storage/(admin|keys|live_sites|active_license|quota_usage)\.json$' --exclude '^storage/license_' --exclude '^storage/temp/(comp_|conv_|sp_)' ./ /htdocs/
+          set cmd:fail-exit false
+          rm -f /htdocs/live-sites.php
+          rm -f /htdocs/includes/LiveSites.php
+          rm -f /htdocs/.ftp-deploy-sync-state.json
+          bye
+          EOF
