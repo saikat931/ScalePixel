@@ -29,6 +29,7 @@ jobs:
           lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" << 'EOF'
           set ftp:ssl-allow false
           set ftp:passive-mode true
+          set xfer:clobber true
           set net:timeout 15
           set net:max-retries 3
           set net:reconnect-interval-base 3
@@ -38,5 +39,11 @@ jobs:
           rm -f /htdocs/.ftp-deploy-sync-state.json
           set cmd:fail-exit true
           mirror -R --no-perms --no-umask --parallel=1 --verbose --exclude '^\.git' --exclude '^(Dockerfile|README\.md|\.env|\.ftp-deploy-sync-state\.json)$' --exclude '^storage/(admin|keys|live_sites|active_license|quota_usage)\.json$' --exclude '^storage/license_' --exclude '^storage/temp/(comp_|conv_|sp_)' ./ /htdocs/
+          put index.php -o /htdocs/index.php.tmp
+          set cmd:fail-exit false
+          rm -f /htdocs/index.php
+          set cmd:fail-exit true
+          mv /htdocs/index.php.tmp /htdocs/index.php
+          ls -l /htdocs/index.php
           bye
           EOF
