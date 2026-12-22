@@ -12,6 +12,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,17 +27,16 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" << 'EOF'
-          set ftp:ssl-allow true
-          set ssl:verify-certificate no
+          set ftp:ssl-allow false
           set ftp:passive-mode true
-          set net:timeout 20
-          set net:max-retries 5
+          set net:timeout 15
+          set net:max-retries 3
           set net:reconnect-interval-base 3
-          set cmd:fail-exit true
-          mirror -R --no-perms --no-umask --parallel=1 --verbose --exclude '^\.git' --exclude '^(Dockerfile|README\.md|\.env|\.ftp-deploy-sync-state\.json)$' --exclude '^storage/(admin|keys|live_sites|active_license|quota_usage)\.json$' --exclude '^storage/license_' --exclude '^storage/temp/(comp_|conv_|sp_)' ./ /htdocs/
           set cmd:fail-exit false
           rm -f /htdocs/live-sites.php
           rm -f /htdocs/includes/LiveSites.php
           rm -f /htdocs/.ftp-deploy-sync-state.json
+          set cmd:fail-exit true
+          mirror -R --no-perms --no-umask --parallel=1 --verbose --exclude '^\.git' --exclude '^(Dockerfile|README\.md|\.env|\.ftp-deploy-sync-state\.json)$' --exclude '^storage/(admin|keys|live_sites|active_license|quota_usage)\.json$' --exclude '^storage/license_' --exclude '^storage/temp/(comp_|conv_|sp_)' ./ /htdocs/
           bye
           EOF
