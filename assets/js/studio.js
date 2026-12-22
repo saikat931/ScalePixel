@@ -561,9 +561,13 @@
             execMs,
           });
           updateSessionMetrics();
+          updateLiveQuotaUI(json.quota);
           loadComparison(comparePayload, false);
         } else {
           const errorMsg = (json && json.message) || `Request failed (${xhr.status})`;
+          if (json && json.quota) {
+            updateLiveQuotaUI(json.quota);
+          }
           markItemError(rowWrap, progressEl, percentEl, statusEl, sizeEl, errorMsg);
           sessionItems.push({ status: 'error', originalKb: originalKbEstimate, outputKb: 0, execMs: 0 });
           updateSessionMetrics();
@@ -627,6 +631,35 @@
     compareRange.addEventListener('input', (e) => {
       compareBox.style.setProperty('--sp-split', `${e.target.value}%`);
     });
+  }
+
+  function updateLiveQuotaUI(quota) {
+    if (!quota || typeof quota !== 'object') return;
+    const tierEl = document.getElementById('quota-tier-label');
+    const maxEl = document.getElementById('quota-max-mb');
+    const textEl = document.getElementById('quota-usage-text');
+    const progEl = document.getElementById('quota-progress');
+    if (tierEl && quota.tier) tierEl.textContent = quota.tier;
+    if (maxEl && quota.max_file_mb !== undefined) maxEl.textContent = `Max ${quota.max_file_mb} MB / file`;
+    const used = Number(quota.used ?? 0);
+    const limit = Number(quota.limit ?? 0);
+    const rem = quota.remaining !== null && quota.remaining !== undefined ? Number(quota.remaining) : Math.max(0, limit - used);
+    const resets = String(quota.resets || 'Monthly').toLowerCase();
+    if (textEl) {
+      textEl.innerHTML = limit > 0
+        ? `<strong>${used.toLocaleString()}</strong> / ${limit.toLocaleString()} used (${rem.toLocaleString()} left ${escapeHtml(resets)})`
+        : `<strong>${used.toLocaleString()}</strong> used (Unlimited)`;
+    }
+    if (progEl) {
+      if (limit > 0) {
+        const pct = Math.min(100, Math.round((used / limit) * 100));
+        progEl.value = pct;
+        progEl.classList.toggle('is-error', pct >= 100);
+      } else {
+        progEl.value = 15;
+        progEl.classList.remove('is-error');
+      }
+    }
   }
 
   function escapeHtml(str) {

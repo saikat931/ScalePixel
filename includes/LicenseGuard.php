@@ -14,6 +14,10 @@ class ScalePixelLicenseGuard {
     const DEFAULT_LIVE_SERVER_URL = 'https://reliable-darkred-camel-74.hostingersite.com';
     const VERIFY_EVERY            = 300;     // Re-verify with ssr-license-server every 5 minutes in background.
     const MAX_TOKEN_AGE           = 1814400; // 21 days offline grace window if server is temporarily unreachable.
+    const GUEST_DAILY_LIMIT       = 5;       // Free daily image limit for visitors who are not logged in.
+    const GUEST_MAX_FILE_MB       = 5;
+    const FREE_USER_MONTHLY_LIMIT = 25;      // Free monthly image limit for logged-in users without a paid plan.
+    const FREE_USER_MAX_FILE_MB   = 10;
 
     private static $storageDir = __DIR__ . '/../storage';
 
@@ -324,7 +328,7 @@ class ScalePixelLicenseGuard {
     /**
      * Activate or verify a license key against /wp-json/ssr-license/v1/{activate|verify}.
      */
-    public static function activateOrVerifyKey(string $licenseKey, string $action = 'activate', ?string $siteUrl = null): array {
+    public static function activateOrVerifyKey(string $licenseKey, string $action = 'activate', ?string $siteUrl = null, ?int $ownerUserId = null): array {
         $licenseKey = trim($licenseKey);
         if ($licenseKey === '') {
             return ['ok' => false, 'error' => 'Please enter a valid SSR license key (e.g. SSR-XXXX-XXXX-XXXX-XXXX).'];
@@ -362,7 +366,13 @@ class ScalePixelLicenseGuard {
             return ['ok' => false, 'error' => $check['error']];
         }
 
-        self::saveActiveLicense($licenseKey, $payloadJson, $signatureB64, $check['payload'], $check['plan']);
+        if ($ownerUserId === null) {
+            $prev = self::getActiveLicense();
+            if ($prev && ($prev['license_key'] ?? '') === $licenseKey && !empty($prev['owner_user_id'])) {
+                $ownerUserId = (int)$prev['owner_user_id'];
+            }
+        }
+        self::saveActiveLicense($licenseKey, $payloadJson, $signatureB64, $check['payload'], $check['plan'], $ownerUserId);
         return [
             'ok'      => true,
             'payload' => $check['payload'],
@@ -491,98 +501,279 @@ class ScalePixelLicenseGuard {
         $stored['last_checked'] = time();
         self::writeJsonFile(self::resolveRuntimeFile('active_license.json'), $stored);
 
+        self::syncUsageWithServer((string)$stored['license_key']);
         self::activateOrVerifyKey((string)$stored['license_key'], 'verify');
     }
 
     /**
-     * Fast SSR Filter enforced on api/v1/compress.php and api/v1/convert.php before image processing.
+     * Public HTTP JSON helper shared with ScalePixelUserSession.
      */
-    public static function requireValidForRequest(array $auth, int $fileSizeBytes = 0): array {
-        $strictEnv = strtolower((string)getenv('SCALEPIXEL_REQUIRE_LICENSE'));
-        $requireLicense = ($strictEnv === 'true' || $strictEnv === '1');
-        $isWebClient = !empty($auth['is_web_client']);
+    public static function httpRequestPublic(string $method, string $url, $jsonPayload = null, int $timeout = 8): array {
+        return self::httpRequest($method, $url, $jsonPayload, $timeout);
+    }
 
+    private static function getGuestBucketKey(): string {
+        $ip = $_SERVER['REMOTE_ADDR'] ?? 'cli';
+        return 'guest:' . md5((string)$ip) . ':' . gmdate('Y-m-d');
+    }
+
+    private static function getFreeUserBucketKey(int $userId): string {
+        return 'user:' . $userId . ':' . gmdate('Y-m');
+    }
+
+    private static function getLicenseBucketKey(string $licenseKey): string {
+        return 'lic:' . $licenseKey . ':' . gmdate('Y-m');
+    }
+
+    /**
+     * Resolve effective tier & active license for either Web Studio user session or REST API key.
+     */
+    public static function resolveEntitlementContext(array $auth, ?array $accountData = null): array {
+        $isWebClient = !empty($auth['is_web_client']);
+        $userId = (int)($accountData['user']['id'] ?? 0);
         $stored = self::getActiveLicense();
 
-        // Check periodic sync in background cadence (zero network call within VERIFY_EVERY window)
         if ($stored && !empty($stored['license_key'])) {
             self::maybeSyncRemoteStatus(self::VERIFY_EVERY);
             $stored = self::getActiveLicense();
         }
 
-        // If a site license was activated OR strict mode / licensed key is present, enforce SSR check
-        $hasKeyLicense = !empty($auth['key_data']['license_bound']);
-        if (!$stored || ($stored['state'] ?? '') === 'inactive') {
-            if (($requireLicense || $hasKeyLicense) && !$isWebClient) {
+        if ($isWebClient) {
+            if ($userId <= 0) {
                 return [
-                    'allowed'   => false,
-                    'http_code' => 402,
-                    'code'      => 'LICENSE_REQUIRED',
-                    'error'     => 'Active ssr-license-server subscription key is required.',
+                    'tier_type'   => 'guest',
+                    'tier'        => 'Guest Free Trial',
+                    'bucket'      => self::getGuestBucketKey(),
+                    'limit'       => self::GUEST_DAILY_LIMIT,
+                    'max_file_mb' => self::GUEST_MAX_FILE_MB,
+                    'resets'      => 'Daily',
+                    'licensed'    => false,
                 ];
             }
-            return ['allowed' => true, 'licensed' => false];
-        }
 
-        // Web Studio drag-and-drop stays usable unless admin explicitly requires license globally
-        if ($isWebClient && !$requireLicense && ($stored['state'] ?? '') === 'revoked') {
-            return ['allowed' => true, 'licensed' => false];
-        }
+            // Logged-in user: check if they hold a valid active license for this session
+            $matchedLic = null;
+            if ($stored && !empty($stored['license_key']) && (int)($stored['owner_user_id'] ?? 0) === $userId) {
+                $matchedLic = $stored;
+            } elseif (!empty($accountData['licenses'])) {
+                foreach ((array)$accountData['licenses'] as $licRow) {
+                    if (($licRow['status'] ?? '') === 'active' && !empty($licRow['license_key'])) {
+                        self::activateOrVerifyKey((string)$licRow['license_key'], 'activate', null, $userId);
+                        $matchedLic = self::getActiveLicense();
+                        break;
+                    }
+                }
+            }
 
-        $status = self::getStatus();
-        if (empty($status['valid'])) {
-            $httpCode = ($status['state'] ?? '') === 'revoked' ? 403 : 403;
+            if ($matchedLic) {
+                if (($matchedLic['state'] ?? '') === 'revoked') {
+                    return ['tier_type' => 'revoked', 'error' => $matchedLic['error'] ?? 'Your subscription license is revoked or expired.'];
+                }
+                $status = self::getStatus();
+                if (!empty($status['valid'])) {
+                    $ps = $status['plan'];
+                    return [
+                        'tier_type'   => 'paid',
+                        'tier'        => (string)$ps['label'],
+                        'license_key' => (string)$status['license_key'],
+                        'bucket'      => self::getLicenseBucketKey((string)$status['license_key']),
+                        'limit'       => (int)($ps['monthly_quota'] ?? 0),
+                        'max_file_mb' => (int)($ps['max_file_mb'] ?? 35),
+                        'resets'      => 'Monthly',
+                        'licensed'    => true,
+                        'payload'     => $status['payload'],
+                        'plan'        => $ps,
+                    ];
+                }
+            }
+
             return [
-                'allowed'   => false,
-                'http_code' => $httpCode,
-                'code'      => $status['code'] ?? 'LICENSE_INVALID',
-                'error'     => $status['message'] ?? 'Subscription license is inactive or revoked.',
+                'tier_type'   => 'free_user',
+                'tier'        => 'Free Account',
+                'bucket'      => self::getFreeUserBucketKey($userId),
+                'limit'       => self::FREE_USER_MONTHLY_LIMIT,
+                'max_file_mb' => self::FREE_USER_MAX_FILE_MB,
+                'resets'      => 'Monthly',
+                'licensed'    => false,
             ];
         }
 
-        $planSpec = $status['plan'];
-        $maxFileMb = (int)($planSpec['max_file_mb'] ?? 35);
+        // REST API Key authentication path
+        $strictEnv = strtolower((string)getenv('SCALEPIXEL_REQUIRE_LICENSE'));
+        $requireLicense = ($strictEnv === 'true' || $strictEnv === '1');
+        $keyOwnerId = (int)($auth['key_data']['owner_user_id'] ?? 0);
+        $keyLic = (string)($auth['key_data']['license_key'] ?? '');
+
+        $effectiveStored = $stored;
+        if ($keyOwnerId > 0 && $stored && !empty($stored['owner_user_id']) && (int)$stored['owner_user_id'] !== $keyOwnerId) {
+            $effectiveStored = null;
+        }
+        if ($keyLic !== '' && (!$effectiveStored || ($effectiveStored['license_key'] ?? '') !== $keyLic)) {
+            $act = self::activateOrVerifyKey($keyLic, 'activate', null, $keyOwnerId ?: null);
+            if ($act['ok']) {
+                $effectiveStored = self::getActiveLicense();
+            } else {
+                return ['tier_type' => 'revoked', 'error' => $act['error'] ?? 'API key license invalid.'];
+            }
+        }
+
+        if ($effectiveStored && ($effectiveStored['state'] ?? '') !== 'inactive') {
+            $status = self::getStatus();
+            if (empty($status['valid'])) {
+                return ['tier_type' => 'revoked', 'code' => $status['code'] ?? 'LICENSE_INVALID', 'error' => $status['message'] ?? 'Subscription license is inactive or revoked.'];
+            }
+            $ps = $status['plan'];
+            return [
+                'tier_type'   => 'paid',
+                'tier'        => (string)$ps['label'],
+                'license_key' => (string)$status['license_key'],
+                'bucket'      => self::getLicenseBucketKey((string)$status['license_key']),
+                'limit'       => (int)($ps['monthly_quota'] ?? 0),
+                'max_file_mb' => (int)($ps['max_file_mb'] ?? 35),
+                'resets'      => 'Monthly',
+                'licensed'    => true,
+                'payload'     => $status['payload'],
+                'plan'        => $ps,
+            ];
+        }
+
+        if ($requireLicense || !empty($auth['key_data']['license_bound'])) {
+            return ['tier_type' => 'missing_license', 'error' => 'Active ssr-license-server subscription key is required.'];
+        }
+
+        if ($keyOwnerId > 0) {
+            return [
+                'tier_type'   => 'free_user',
+                'tier'        => 'Free Account',
+                'bucket'      => self::getFreeUserBucketKey($keyOwnerId),
+                'limit'       => self::FREE_USER_MONTHLY_LIMIT,
+                'max_file_mb' => self::FREE_USER_MAX_FILE_MB,
+                'resets'      => 'Monthly',
+                'licensed'    => false,
+            ];
+        }
+
+        return [
+            'tier_type'   => 'sandbox',
+            'tier'        => (string)($auth['key_data']['plan'] ?? 'API Key'),
+            'bucket'      => 'api:' . (string)($auth['source_key'] ?? 'default') . ':' . gmdate('Y-m'),
+            'limit'       => (int)($auth['key_data']['rate_limit'] ?? 50000),
+            'max_file_mb' => 35,
+            'resets'      => 'Monthly',
+            'licensed'    => false,
+        ];
+    }
+
+    /**
+     * Fast SSR Filter + 3-tier Live Usage Enforcement before image processing.
+     */
+    public static function requireValidForRequest(array $auth, int $fileSizeBytes = 0, ?array $accountData = null): array {
+        $ctx = self::resolveEntitlementContext($auth, $accountData);
+
+        if ($ctx['tier_type'] === 'missing_license') {
+            return ['allowed' => false, 'http_code' => 402, 'code' => 'LICENSE_REQUIRED', 'error' => $ctx['error']];
+        }
+        if ($ctx['tier_type'] === 'revoked') {
+            return ['allowed' => false, 'http_code' => 403, 'code' => $ctx['code'] ?? 'LICENSE_REVOKED', 'error' => $ctx['error']];
+        }
+
+        $maxFileMb = (int)($ctx['max_file_mb'] ?? 35);
         if ($maxFileMb > 0 && $fileSizeBytes > ($maxFileMb * 1024 * 1024)) {
             return [
                 'allowed'   => false,
                 'http_code' => 413,
                 'code'      => 'PLAN_SIZE_LIMIT',
-                'error'     => "File exceeds your licensed plan limit of {$maxFileMb} MB.",
+                'error'     => "File exceeds your {$ctx['tier']} limit of {$maxFileMb} MB.",
             ];
         }
 
-        $licId = (string)($status['license_key'] ?? '');
-        $monthlyQuota = (int)($planSpec['monthly_quota'] ?? 0);
-        if (!$isWebClient && $monthlyQuota > 0 && $licId !== '') {
-            $used = self::incrementMonthlyUsage($licId);
-            if ($used > $monthlyQuota) {
-                return [
-                    'allowed'   => false,
-                    'http_code' => 429,
-                    'code'      => 'QUOTA_EXCEEDED',
-                    'error'     => "Monthly subscription quota of {$monthlyQuota} requests reached.",
-                ];
-            }
+        $limit = (int)($ctx['limit'] ?? 0);
+        $trackDelta = ($ctx['tier_type'] === 'paid');
+        $consume = self::consumeQuotaBucket((string)$ctx['bucket'], $limit, $trackDelta);
+        if (!$consume['allowed']) {
+            $code = $ctx['tier_type'] === 'guest' ? 'GUEST_LIMIT_REACHED' : ($ctx['tier_type'] === 'free_user' ? 'FREE_QUOTA_EXCEEDED' : 'QUOTA_EXCEEDED');
+            $msg = $ctx['tier_type'] === 'guest'
+                ? "Guest daily limit of {$limit} images reached. Sign in with your ScalePixel account for higher monthly limits."
+                : "Monthly quota of {$limit} images reached for {$ctx['tier']}. Upgrade your plan to continue.";
+            return [
+                'allowed'   => false,
+                'http_code' => 429,
+                'code'      => $code,
+                'error'     => $msg,
+                'quota'     => self::formatQuotaSummary($ctx, $consume['used']),
+            ];
         }
 
         return [
             'allowed'  => true,
-            'licensed' => true,
-            'payload'  => $status['payload'],
-            'plan'     => $planSpec,
+            'licensed' => !empty($ctx['licensed']),
+            'payload'  => $ctx['payload'] ?? null,
+            'plan'     => $ctx['plan'] ?? null,
+            'quota'    => self::formatQuotaSummary($ctx, $consume['used']),
         ];
     }
 
-    public static function saveActiveLicense(string $licenseKey, string $payloadJson, string $signatureB64, array $payload, array $plan): void {
+    /**
+     * Read-only live usage snapshot for UI rendering (never increments usage).
+     */
+    public static function getLiveUsageSnapshot(?array $accountData = null): array {
+        $ctx = self::resolveEntitlementContext(['is_web_client' => true], $accountData);
+        if (in_array($ctx['tier_type'], ['revoked', 'missing_license'], true)) {
+            return [
+                'authenticated' => !empty($accountData['user']['id']),
+                'tier_type'     => $ctx['tier_type'],
+                'tier'          => 'License Inactive',
+                'used'          => 0,
+                'limit'         => 0,
+                'remaining'     => 0,
+                'max_file_mb'   => 0,
+                'percent'       => 100,
+                'resets'        => 'Monthly',
+                'error'         => $ctx['error'] ?? '',
+            ];
+        }
+        $used = self::readBucketUsed((string)$ctx['bucket']);
+        $snap = self::formatQuotaSummary($ctx, $used);
+        $snap['authenticated'] = !empty($accountData['user']['id']);
+        return $snap;
+    }
+
+    private static function formatQuotaSummary(array $ctx, int $used): array {
+        $limit = (int)($ctx['limit'] ?? 0);
+        $remaining = $limit > 0 ? max(0, $limit - $used) : null;
+        $percent = $limit > 0 ? min(100, round(($used / $limit) * 100, 1)) : 0;
+        return [
+            'tier_type'   => $ctx['tier_type'],
+            'tier'        => $ctx['tier'],
+            'used'        => $used,
+            'limit'       => $limit,
+            'remaining'   => $remaining,
+            'max_file_mb' => (int)($ctx['max_file_mb'] ?? 15),
+            'percent'     => $percent,
+            'resets'      => $ctx['resets'] ?? 'Monthly',
+            'license_key' => $ctx['license_key'] ?? null,
+        ];
+    }
+
+    public static function saveActiveLicense(string $licenseKey, string $payloadJson, string $signatureB64, array $payload, array $plan, ?int $ownerUserId = null): void {
         self::writeJsonFile(self::resolveRuntimeFile('active_license.json'), [
-            'state'        => 'active',
-            'license_key'  => $licenseKey,
-            'payload'      => $payloadJson,
-            'signature'    => $signatureB64,
-            'plan'         => $plan,
-            'last_checked' => time(),
-            'updated_at'   => date('c'),
+            'state'         => 'active',
+            'license_key'   => $licenseKey,
+            'owner_user_id' => $ownerUserId,
+            'payload'       => $payloadJson,
+            'signature'     => $signatureB64,
+            'plan'          => $plan,
+            'last_checked'  => time(),
+            'updated_at'    => date('c'),
         ]);
+    }
+
+    public static function attachLicenseOwner(string $licenseKey, int $ownerUserId): void {
+        $stored = self::getActiveLicense();
+        if ($stored && ($stored['license_key'] ?? '') === $licenseKey && $ownerUserId > 0) {
+            $stored['owner_user_id'] = $ownerUserId;
+            self::writeJsonFile(self::resolveRuntimeFile('active_license.json'), $stored);
+        }
     }
 
     public static function markLocalRevoked(string $licenseKey, string $reason): void {
@@ -611,26 +802,77 @@ class ScalePixelLicenseGuard {
         if ($licenseKey === '') {
             return 0;
         }
-        $period = date('Y-m');
-        $data = self::readJsonFile(self::resolveRuntimeFile('license_quota.json'));
-        return (int)($data[$licenseKey][$period] ?? 0);
+        return self::readBucketUsed(self::getLicenseBucketKey($licenseKey));
     }
 
-    private static function incrementMonthlyUsage(string $licenseKey): int {
-        $period = date('Y-m');
-        $file = self::resolveRuntimeFile('license_quota.json');
+    private static function readBucketUsed(string $bucketKey): int {
+        $data = self::readJsonFile(self::resolveRuntimeFile('quota_usage.json'));
+        $entry = $data[$bucketKey] ?? null;
+        return is_array($entry) ? (int)($entry['used'] ?? 0) : (int)$entry;
+    }
+
+    private static function consumeQuotaBucket(string $bucketKey, int $limit, bool $trackDelta = false): array {
+        $file = self::resolveRuntimeFile('quota_usage.json');
         $fp = @fopen($file, 'c+');
         if (!$fp) {
-            return 1;
+            return ['allowed' => true, 'used' => 1];
         }
-        $count = 1;
+        $allowed = true;
+        $used = 1;
         if (flock($fp, LOCK_EX)) {
             $data = json_decode((string)stream_get_contents($fp), true);
             if (!is_array($data)) {
                 $data = [];
             }
-            $count = (int)($data[$licenseKey][$period] ?? 0) + 1;
-            $data[$licenseKey] = [$period => $count];
+            $entry = $data[$bucketKey] ?? ['used' => 0, 'pending_delta' => 0];
+            if (!is_array($entry)) {
+                $entry = ['used' => (int)$entry, 'pending_delta' => 0];
+            }
+            $curUsed = (int)($entry['used'] ?? 0);
+            if ($limit > 0 && ($curUsed + 1) > $limit) {
+                $allowed = false;
+                $used = $curUsed;
+            } else {
+                $used = $curUsed + 1;
+                $entry['used'] = $used;
+                if ($trackDelta) {
+                    $entry['pending_delta'] = (int)($entry['pending_delta'] ?? 0) + 1;
+                }
+                $entry['updated_at'] = time();
+                $data[$bucketKey] = $entry;
+                ftruncate($fp, 0);
+                rewind($fp);
+                fwrite($fp, json_encode($data));
+                fflush($fp);
+            }
+            flock($fp, LOCK_UN);
+        }
+        fclose($fp);
+        return ['allowed' => $allowed, 'used' => $used];
+    }
+
+    public static function adoptServerUsage(string $licenseKey, int $remoteUsed): void {
+        if ($licenseKey === '' || $remoteUsed < 0) {
+            return;
+        }
+        $bucketKey = self::getLicenseBucketKey($licenseKey);
+        $file = self::resolveRuntimeFile('quota_usage.json');
+        $fp = @fopen($file, 'c+');
+        if (!$fp) {
+            return;
+        }
+        if (flock($fp, LOCK_EX)) {
+            $data = json_decode((string)stream_get_contents($fp), true);
+            if (!is_array($data)) {
+                $data = [];
+            }
+            $entry = $data[$bucketKey] ?? ['used' => 0, 'pending_delta' => 0];
+            if (!is_array($entry)) {
+                $entry = ['used' => (int)$entry, 'pending_delta' => 0];
+            }
+            $entry['used'] = max((int)($entry['used'] ?? 0), $remoteUsed);
+            $entry['updated_at'] = time();
+            $data[$bucketKey] = $entry;
             ftruncate($fp, 0);
             rewind($fp);
             fwrite($fp, json_encode($data));
@@ -638,7 +880,73 @@ class ScalePixelLicenseGuard {
             flock($fp, LOCK_UN);
         }
         fclose($fp);
-        return $count;
+    }
+
+    public static function syncUsageWithServer(string $licenseKey, int $remoteHint = -1): int {
+        if ($licenseKey === '') {
+            return 0;
+        }
+        $bucketKey = self::getLicenseBucketKey($licenseKey);
+        $file = self::resolveRuntimeFile('quota_usage.json');
+        $pendingDelta = 0;
+        $localUsed = 0;
+        $fp = @fopen($file, 'c+');
+        if ($fp && flock($fp, LOCK_EX)) {
+            $data = json_decode((string)stream_get_contents($fp), true);
+            if (is_array($data) && isset($data[$bucketKey])) {
+                $entry = is_array($data[$bucketKey]) ? $data[$bucketKey] : ['used' => (int)$data[$bucketKey], 'pending_delta' => 0];
+                $localUsed = (int)($entry['used'] ?? 0);
+                $pendingDelta = (int)($entry['pending_delta'] ?? 0);
+            }
+            flock($fp, LOCK_UN);
+            fclose($fp);
+        } elseif ($fp) {
+            fclose($fp);
+        }
+
+        if ($remoteHint >= 0 && $pendingDelta === 0) {
+            self::adoptServerUsage($licenseKey, $remoteHint);
+        }
+
+        if ($pendingDelta <= 0) {
+            return max($localUsed, max(0, $remoteHint));
+        }
+
+        $resp = self::httpRequest('POST', self::getApiBaseUrl() . '/usage-sync', [
+            'license_key'  => $licenseKey,
+            'product_slug' => self::PRODUCT_SLUG,
+            'site_url'     => self::getNormalizedSiteUrl(),
+            'period_ym'    => gmdate('Y-m'),
+            'delta'        => $pendingDelta,
+        ]);
+
+        if ($resp['ok']) {
+            $json = json_decode((string)$resp['body'], true);
+            if (is_array($json) && !empty($json['success'])) {
+                $serverUsed = (int)($json['used_count'] ?? $localUsed);
+                $fp2 = @fopen($file, 'c+');
+                if ($fp2 && flock($fp2, LOCK_EX)) {
+                    $data = json_decode((string)stream_get_contents($fp2), true);
+                    if (!is_array($data)) {
+                        $data = [];
+                    }
+                    $entry = $data[$bucketKey] ?? ['used' => 0, 'pending_delta' => 0];
+                    $remDelta = max(0, (int)($entry['pending_delta'] ?? 0) - $pendingDelta);
+                    $entry['pending_delta'] = $remDelta;
+                    $entry['used'] = max($serverUsed + $remDelta, (int)($entry['used'] ?? 0));
+                    $entry['updated_at'] = time();
+                    $data[$bucketKey] = $entry;
+                    ftruncate($fp2, 0);
+                    rewind($fp2);
+                    fwrite($fp2, json_encode($data));
+                    fflush($fp2);
+                    flock($fp2, LOCK_UN);
+                    fclose($fp2);
+                    return (int)$entry['used'];
+                }
+            }
+        }
+        return $localUsed;
     }
 
     private static function httpRequest(string $method, string $url, $jsonPayload = null, int $timeout = 8): array {

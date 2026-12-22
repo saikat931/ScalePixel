@@ -33,8 +33,10 @@ jobs:
             **/README.md
             **/.env
             storage/admin.json
+            storage/keys.json
             storage/live_sites.json
             storage/active_license.json
+            storage/quota_usage.json
             storage/license_*
             storage/temp/comp_*
             storage/temp/conv_*

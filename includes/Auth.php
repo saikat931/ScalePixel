@@ -74,24 +74,26 @@ class ScalePixelAuth {
     }
 
     /**
-     * Generate a new key pair
+     * Generate a new key pair (optionally scoped to a logged-in ScalePixel/WP user ID).
      */
-    public static function generateKeyPair($appName = 'My App', $plan = 'Developer Free') {
+    public static function generateKeyPair($appName = 'My App', $plan = 'Developer Free', ?int $ownerUserId = null, ?string $linkedLicenseKey = null) {
         $keys = self::getKeys();
 
         $sourceKey = 'sp_live_pk_' . bin2hex(random_bytes(10));
         $secretKey = 'sp_live_sk_' . bin2hex(random_bytes(16));
 
         $keys[$sourceKey] = [
-            'name'         => htmlspecialchars(trim($appName)),
-            'secret'       => $secretKey,
-            'plan'         => $plan,
-            'created_at'   => date('Y-m-d H:i:s'),
-            'active'       => true,
-            'rate_limit'   => 100000,
-            'total_calls'  => 0,
-            'bytes_saved'  => 0,
-            'last_used'    => null,
+            'name'          => htmlspecialchars(trim($appName)),
+            'secret'        => $secretKey,
+            'plan'          => $plan,
+            'created_at'    => date('Y-m-d H:i:s'),
+            'active'        => true,
+            'rate_limit'    => 100000,
+            'total_calls'   => 0,
+            'bytes_saved'   => 0,
+            'last_used'     => null,
+            'owner_user_id' => $ownerUserId,
+            'license_key'   => $linkedLicenseKey,
         ];
 
         file_put_contents(self::$keysFile, json_encode($keys, JSON_PRETTY_PRINT));
@@ -103,6 +105,23 @@ class ScalePixelAuth {
             'plan'       => $plan,
             'created_at' => $keys[$sourceKey]['created_at'],
         ];
+    }
+
+    /**
+     * Return only API keys belonging strictly to the given WordPress user ID.
+     */
+    public static function getKeysForUser(int $userId): array {
+        if ($userId <= 0) {
+            return [];
+        }
+        $all = self::getKeys();
+        $mine = [];
+        foreach ($all as $pk => $info) {
+            if ((int)($info['owner_user_id'] ?? 0) === $userId) {
+                $mine[$pk] = $info;
+            }
+        }
+        return $mine;
     }
 
     /**

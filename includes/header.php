@@ -1,5 +1,11 @@
 <?php
 require_once __DIR__ . '/icons.php';
+require_once __DIR__ . '/UserSession.php';
+
+$spAccount = ScalePixelUserSession::getAccount();
+$spUser = $spAccount['user'] ?? null;
+$spLiveQuota = ScalePixelLicenseGuard::getLiveUsageSnapshot($spAccount);
+$currentScript = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
 
 if (!isset($pageTitle)) {
     $pageTitle = 'ScalePixel - Universal Image Compression & Conversion Engine';
@@ -84,6 +90,37 @@ $navItems = [
             </div>
 
             <div class="sp-sidebar-footer">
+                <div class="sp-glass" style="padding: 12px; border-radius: 12px; display: grid; gap: 8px; margin-bottom: 10px;">
+                    <?php if ($spUser): ?>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                            <span style="font-size: 12px; font-weight: 600; color: var(--sp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                <?= htmlspecialchars((string)$spUser['display_name'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                            <span class="sp-badge sp-badge-success" style="font-size: 10px; padding: 2px 7px;">Logged In</span>
+                        </div>
+                        <span class="sp-helper" style="font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            <?= htmlspecialchars((string)$spUser['email'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                        <span class="sp-helper" style="font-size: 11px;">
+                            <?= htmlspecialchars((string)$spLiveQuota['tier'], ENT_QUOTES, 'UTF-8') ?> &bull;
+                            <strong><?= number_format((int)$spLiveQuota['used']) ?></strong><?= (int)$spLiveQuota['limit'] > 0 ? ' / ' . number_format((int)$spLiveQuota['limit']) : ' (Unlimited)' ?>
+                        </span>
+                        <div style="display: flex; gap: 6px;">
+                            <a href="api-dashboard.php" class="sp-btn sp-btn-sm" style="flex: 1; justify-content: center; font-size: 11px; min-height: 30px; padding: 4px 8px;">Account</a>
+                            <a href="logout.php?return_to=<?= urlencode($currentScript) ?>" class="sp-btn sp-btn-ghost sp-btn-sm" style="font-size: 11px; min-height: 30px; padding: 4px 8px;">Logout</a>
+                        </div>
+                    <?php else: ?>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                            <span style="font-size: 12px; font-weight: 600; color: var(--sp-text);">Guest Mode</span>
+                            <span class="sp-badge" style="font-size: 10px; padding: 2px 7px;"><?= (int)$spLiveQuota['used'] ?>/<?= (int)$spLiveQuota['limit'] ?> today</span>
+                        </div>
+                        <p class="sp-helper" style="font-size: 11px;">Sign in to unlock your licenses, payment history &amp; API keys.</p>
+                        <a href="sso-login.php?return_to=<?= urlencode($currentScript) ?>" class="sp-btn sp-btn-primary sp-btn-sm" style="width: 100%; justify-content: center; min-height: 32px;">
+                            <?= sp_icon('user', '', 14) ?>
+                            <span>Sign In / Register</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
                 <div class="sp-status-pill">
                     <span class="sp-status-dot" aria-hidden="true"></span>
                     <span>Zero-Data Engine Active</span>

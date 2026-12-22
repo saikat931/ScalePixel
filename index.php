@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
+require_once __DIR__ . '/includes/UserSession.php';
+
+$spIdxAccount = ScalePixelUserSession::getAccount();
+$spIdxUser = $spIdxAccount['user'] ?? null;
 
 $pageTitle = 'ScalePixel - Universal Image Compression & Conversion Engine';
 $activeNav = 'home';
@@ -8,7 +12,9 @@ $pageHeading = 'Compress & convert any image';
 $pageSubtitle = 'Fast, private image optimization. Transform heavy smartphone photos into lightweight payloads with zero persistent storage.';
 $headerActionsHtml =
     '<a href="docs.php" class="sp-btn">' . sp_icon('book-open', '', 16) . '<span>API Docs</span></a>' .
-    '<a href="api-dashboard.php" class="sp-btn sp-btn-primary">' . sp_icon('key', '', 16) . '<span>Get API Keys</span></a>';
+    ($spIdxUser
+        ? '<a href="api-dashboard.php" class="sp-btn sp-btn-primary">' . sp_icon('shield-check', '', 16) . '<span>My Plan &amp; Payments</span></a>'
+        : '<a href="sso-login.php?return_to=index.php" class="sp-btn sp-btn-primary">' . sp_icon('user', '', 16) . '<span>Sign In</span></a>');
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -36,6 +42,45 @@ require_once __DIR__ . '/includes/header.php';
         <span>Custom</span>
     </button>
 </div>
+
+<!-- Live Plan Usage Bar -->
+<?php
+$qUsed = (int)($spLiveQuota['used'] ?? 0);
+$qLimit = (int)($spLiveQuota['limit'] ?? 0);
+$qRem = $spLiveQuota['remaining'] ?? null;
+$qPct = (float)($spLiveQuota['percent'] ?? 0);
+$qMaxMb = (int)($spLiveQuota['max_file_mb'] ?? 5);
+$qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
+?>
+<section class="sp-glass" id="live-quota-bar" style="padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;" aria-live="polite">
+    <div style="display: grid; gap: 6px; min-width: 220px; flex: 1 1 280px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="sp-badge <?= !empty($spUser) ? 'sp-badge-accent' : '' ?>" id="quota-tier-label"><?= htmlspecialchars((string)$spLiveQuota['tier'], ENT_QUOTES, 'UTF-8') ?></span>
+            <span class="sp-helper" id="quota-max-mb">Max <?= $qMaxMb ?> MB / file</span>
+            <span class="sp-helper" id="quota-usage-text">
+                <?php if ($qLimit > 0): ?>
+                    <strong><?= number_format($qUsed) ?></strong> / <?= number_format($qLimit) ?> used (<?= number_format((int)$qRem) ?> left <?= htmlspecialchars($qReset, ENT_QUOTES, 'UTF-8') ?>)
+                <?php else: ?>
+                    <strong><?= number_format($qUsed) ?></strong> used (Unlimited)
+                <?php endif; ?>
+            </span>
+        </div>
+        <?php if ($qLimit > 0): ?>
+            <progress id="quota-progress" class="sp-progress<?= $qPct >= 100 ? ' is-error' : '' ?>" value="<?= min(100, (int)round($qPct)) ?>" max="100" aria-label="Live plan quota usage"></progress>
+        <?php else: ?>
+            <progress id="quota-progress" class="sp-progress" value="15" max="100" aria-label="Unlimited plan usage"></progress>
+        <?php endif; ?>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <?php if (!$spUser): ?>
+            <a href="sso-login.php?return_to=index.php" class="sp-btn sp-btn-sm sp-btn-primary">Sign In for More (25/mo Free)</a>
+        <?php elseif (($spLiveQuota['tier_type'] ?? '') === 'free_user'): ?>
+            <a href="#pricing" class="sp-btn sp-btn-sm sp-btn-primary">Upgrade Plan</a>
+        <?php else: ?>
+            <a href="api-dashboard.php" class="sp-btn sp-btn-sm">Manage Plan &amp; Payments</a>
+        <?php endif; ?>
+    </div>
+</section>
 
 <!-- Studio Upload & Settings Grid -->
 <section class="sp-studio-grid" aria-label="Image upload and optimization controls">

@@ -25,6 +25,7 @@ require_once __DIR__ . '/../../includes/ImageProcessor.php';
 require_once __DIR__ . '/../../includes/Auth.php';
 require_once __DIR__ . '/../../includes/LiveSites.php';
 require_once __DIR__ . '/../../includes/LicenseGuard.php';
+require_once __DIR__ . '/../../includes/UserSession.php';
 
 // IP Rate Limiting (Anti-DoS Protection)
 try {
@@ -87,14 +88,16 @@ if (!$tempSourceFile || !file_exists($tempSourceFile)) {
     exit;
 }
 
-// Fast SSR License Filter (< 1 ms ES256 signature, revocation & quota check)
-$licenseCheck = ScalePixelLicenseGuard::requireValidForRequest($auth, (int)@filesize($tempSourceFile));
+// Fast SSR License & 3-tier Live Usage Enforcement (< 1 ms Ed25519 signature & quota check)
+$sessionAccount = !empty($auth['is_web_client']) ? ScalePixelUserSession::getAccount() : null;
+$licenseCheck = ScalePixelLicenseGuard::requireValidForRequest($auth, (int)@filesize($tempSourceFile), $sessionAccount);
 if (!$licenseCheck['allowed']) {
     http_response_code($licenseCheck['http_code'] ?? 403);
     echo json_encode([
         'status'  => 'error',
         'code'    => $licenseCheck['code'] ?? 'LICENSE_ERROR',
         'message' => $licenseCheck['error'],
+        'quota'   => $licenseCheck['quota'] ?? null,
     ]);
     exit;
 }
@@ -241,9 +244,10 @@ try {
         'status'  => 'success',
         'message' => 'Image compressed and optimized successfully.',
         'data'    => $dataPayload,
+        'quota'   => $licenseCheck['quota'] ?? null,
         'meta'    => [
             'client'    => $auth['key_data']['name'] ?? 'ScalePixel Studio',
-            'plan'      => $auth['key_data']['plan'] ?? 'Free',
+            'plan'      => $licenseCheck['quota']['tier'] ?? ($auth['key_data']['plan'] ?? 'Free'),
             'engine'    => 'ScalePixel Quantum Engine v1.0',
             'timestamp' => date('Y-m-d H:i:s'),
         ]

@@ -8,6 +8,7 @@ storage/temp/*
 storage/live_sites.json
 storage/admin.json
 storage/active_license.json
+storage/quota_usage.json
 storage/license_*
 license-server/storage/*
 *.log
