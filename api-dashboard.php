@@ -351,7 +351,7 @@ require_once __DIR__ . '/includes/header.php';
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($userOrders as $ord): ?>
+                        <?php foreach ($userOrders as $ordIdx => $ord): ?>
                             <tr>
                                 <td><strong>#<?= htmlspecialchars((string)$ord['order_number'], ENT_QUOTES, 'UTF-8') ?></strong></td>
                                 <td><?= htmlspecialchars((string)$ord['date'], ENT_QUOTES, 'UTF-8') ?></td>
@@ -371,13 +371,257 @@ require_once __DIR__ . '/includes/header.php';
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="<?= htmlspecialchars((string)$ord['view_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="sp-btn sp-btn-ghost sp-btn-sm">View</a>
+                                    <button
+                                        type="button"
+                                        class="sp-btn sp-btn-ghost sp-btn-sm js-view-order"
+                                        data-order-index="<?= (int)$ordIdx ?>"
+                                    >
+                                        <?= sp_icon('file-text', '', 14) ?>
+                                        <span>View</span>
+                                    </button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
+
+            <!-- In-App Order Receipt Dialog (stays inside ScalePixel) -->
+            <dialog
+                id="sp-order-receipt-dialog"
+                class="sp-dialog"
+                aria-labelledby="receipt-dialog-title"
+                style="width: min(640px, calc(100vw - 32px)); max-height: 90dvh; overflow-y: auto; margin: auto;"
+            >
+                <div style="display: grid; gap: 18px;">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                        <div style="display: grid; gap: 4px;">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <h3 id="receipt-dialog-title" style="margin: 0; font-size: 20px;">Order Receipt</h3>
+                                <span id="receipt-status-badge" class="sp-badge sp-badge-success">Processing</span>
+                            </div>
+                            <span id="receipt-date" class="sp-helper"></span>
+                        </div>
+                        <button type="button" id="receipt-close-x" class="sp-btn sp-btn-ghost sp-btn-sm sp-btn-icon" aria-label="Close receipt dialog">
+                            <?= sp_icon('x', '', 18) ?>
+                        </button>
+                    </div>
+
+                    <hr class="sp-divider">
+
+                    <div class="sp-table-wrap">
+                        <table class="sp-table" aria-label="Order items breakdown">
+                            <thead>
+                                <tr>
+                                    <th>PLAN / ITEM</th>
+                                    <th style="text-align: right;">QTY</th>
+                                    <th style="text-align: right;">AMOUNT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="receipt-items-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="receipt-totals-box" style="display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px; background: rgba(135, 167, 105, 0.08); border: 1px solid rgba(180, 210, 160, 0.14);"></div>
+
+                    <div class="sp-grid-2" style="gap: 12px;">
+                        <div style="padding: 14px; border-radius: 12px; border: 1px solid var(--sp-border-glass); background: rgba(8, 20, 8, 0.28); display: grid; gap: 6px; align-content: start;">
+                            <span class="sp-helper" style="text-transform: uppercase; letter-spacing: 0.04em;">Payment Details</span>
+                            <div id="receipt-payment-method" style="font-weight: 600; font-size: 13px;"></div>
+                            <div id="receipt-txn-wrap" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;"></div>
+                            <div id="receipt-paid-date" class="sp-helper"></div>
+                        </div>
+                        <div style="padding: 14px; border-radius: 12px; border: 1px solid var(--sp-border-glass); background: rgba(8, 20, 8, 0.28); display: grid; gap: 6px; align-content: start;">
+                            <span class="sp-helper" style="text-transform: uppercase; letter-spacing: 0.04em;">Customer &amp; Billing</span>
+                            <div id="receipt-customer-name" style="font-weight: 600; font-size: 13px;"></div>
+                            <div id="receipt-customer-email" class="sp-helper"></div>
+                            <div id="receipt-customer-extra" class="sp-helper"></div>
+                        </div>
+                    </div>
+
+                    <div id="receipt-licenses-wrap" hidden style="padding: 12px 14px; border-radius: 12px; border: 1px solid var(--sp-border-glass); background: rgba(8, 20, 8, 0.28); display: grid; gap: 6px;"></div>
+                    <div id="receipt-note-wrap" hidden class="sp-helper" style="padding: 10px 14px; border-radius: 10px; border: 1px solid var(--sp-border-glass);"></div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" id="receipt-print-btn" class="sp-btn sp-btn-sm">
+                            <?= sp_icon('file-text', '', 15) ?>
+                            <span>Print Receipt</span>
+                        </button>
+                        <button type="button" id="receipt-close-btn" class="sp-btn sp-btn-primary sp-btn-sm">Close</button>
+                    </div>
+                </div>
+            </dialog>
+
+            <script>
+            (() => {
+                const orders = <?= json_encode(array_values($userOrders), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;
+                const fallbackCustomer = <?= json_encode([
+                    'name'  => (string)($user['display_name'] ?? ''),
+                    'email' => (string)($user['email'] ?? ''),
+                ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;
+
+                const dialog = document.getElementById('sp-order-receipt-dialog');
+                if (!dialog || !Array.isArray(orders)) return;
+
+                const titleEl = document.getElementById('receipt-dialog-title');
+                const statusEl = document.getElementById('receipt-status-badge');
+                const dateEl = document.getElementById('receipt-date');
+                const itemsBody = document.getElementById('receipt-items-tbody');
+                const totalsBox = document.getElementById('receipt-totals-box');
+                const payMethodEl = document.getElementById('receipt-payment-method');
+                const txnWrap = document.getElementById('receipt-txn-wrap');
+                const paidDateEl = document.getElementById('receipt-paid-date');
+                const custNameEl = document.getElementById('receipt-customer-name');
+                const custEmailEl = document.getElementById('receipt-customer-email');
+                const custExtraEl = document.getElementById('receipt-customer-extra');
+                const licWrap = document.getElementById('receipt-licenses-wrap');
+                const noteWrap = document.getElementById('receipt-note-wrap');
+                const closeX = document.getElementById('receipt-close-x');
+                const closeBtn = document.getElementById('receipt-close-btn');
+                const printBtn = document.getElementById('receipt-print-btn');
+                let lastTrigger = null;
+
+                function makeTextEl(tag, text, styles) {
+                    const el = document.createElement(tag);
+                    el.textContent = text;
+                    if (styles) el.setAttribute('style', styles);
+                    return el;
+                }
+
+                function openOrderReceipt(idx, triggerEl) {
+                    const ord = orders[idx];
+                    if (!ord) return;
+                    lastTrigger = triggerEl || null;
+
+                    const sym = ord.currency_sym || '';
+                    const cur = ord.currency ? (' ' + ord.currency) : '';
+                    titleEl.textContent = `Order #${ord.order_number || ord.order_id || ''}`;
+                    dateEl.textContent = ord.date ? `Placed on ${ord.date}` : '';
+
+                    const isOk = ord.status === 'completed' || ord.status === 'processing';
+                    statusEl.textContent = ord.status_label || ord.status || 'Recorded';
+                    statusEl.className = 'sp-badge ' + (isOk ? 'sp-badge-success' : 'sp-state-warning');
+
+                    itemsBody.replaceChildren();
+                    const lineItems = Array.isArray(ord.line_items) && ord.line_items.length
+                        ? ord.line_items
+                        : [{ name: ord.items || 'ScalePixel Subscription', qty: 1, total: ord.total || '0.00' }];
+                    lineItems.forEach((it) => {
+                        const tr = document.createElement('tr');
+                        tr.appendChild(makeTextEl('td', String(it.name || 'Item'), 'font-weight: 500; color: var(--sp-text);'));
+                        tr.appendChild(makeTextEl('td', String(it.qty || 1), 'text-align: right; font-variant-numeric: tabular-nums;'));
+                        tr.appendChild(makeTextEl('td', `${sym}${it.total ?? ord.total ?? '0.00'}`, 'text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;'));
+                        itemsBody.appendChild(tr);
+                    });
+
+                    totalsBox.replaceChildren();
+                    const addSummaryRow = (label, value, bold) => {
+                        const row = document.createElement('div');
+                        row.setAttribute('style', 'display: flex; justify-content: space-between; align-items: center; gap: 12px;' + (bold ? ' font-weight: 700; font-size: 15px; color: var(--sp-text); padding-top: 6px; border-top: 1px solid rgba(180,210,160,0.14);' : ' font-size: 13px; color: var(--sp-text-secondary);'));
+                        row.appendChild(makeTextEl('span', label));
+                        row.appendChild(makeTextEl('span', value, 'font-variant-numeric: tabular-nums;'));
+                        totalsBox.appendChild(row);
+                    };
+                    if (ord.subtotal !== undefined && ord.subtotal !== '') {
+                        addSummaryRow('Subtotal', `${sym}${ord.subtotal}`, false);
+                    }
+                    if (Number(ord.discount_total || 0) > 0) {
+                        addSummaryRow('Discount', `-${sym}${ord.discount_total}`, false);
+                    }
+                    if (Number(ord.tax_total || 0) > 0) {
+                        addSummaryRow('Tax', `${sym}${ord.tax_total}`, false);
+                    }
+                    addSummaryRow('Total Paid', `${sym}${ord.total || '0.00'}${cur}`, true);
+
+                    payMethodEl.textContent = ord.payment_method || 'Online Payment';
+                    txnWrap.replaceChildren();
+                    if (ord.transaction_id) {
+                        txnWrap.appendChild(makeTextEl('code', String(ord.transaction_id), 'font-size: 11px; overflow-wrap: anywhere;'));
+                        const copyBtn = document.createElement('button');
+                        copyBtn.type = 'button';
+                        copyBtn.className = 'sp-btn sp-btn-ghost sp-btn-sm';
+                        copyBtn.style.padding = '2px 8px';
+                        copyBtn.style.minHeight = '24px';
+                        copyBtn.style.fontSize = '11px';
+                        copyBtn.textContent = 'Copy TXN';
+                        copyBtn.setAttribute('data-copy', String(ord.transaction_id));
+                        copyBtn.addEventListener('click', () => {
+                            copyBtn.textContent = 'Copied!';
+                            setTimeout(() => { copyBtn.textContent = 'Copy TXN'; }, 1600);
+                        });
+                        txnWrap.appendChild(copyBtn);
+                    } else {
+                        txnWrap.appendChild(makeTextEl('span', 'No gateway transaction ID recorded', 'font-size: 12px; color: var(--sp-text-muted);'));
+                    }
+                    paidDateEl.textContent = ord.date_paid ? `Paid at ${ord.date_paid}` : '';
+
+                    const billing = ord.billing || {};
+                    custNameEl.textContent = billing.name || fallbackCustomer.name || 'Customer';
+                    custEmailEl.textContent = billing.email || fallbackCustomer.email || '';
+                    const extras = [];
+                    if (billing.phone) extras.push(billing.phone);
+                    if (billing.address) extras.push(billing.address);
+                    custExtraEl.textContent = extras.join(' • ');
+
+                    const lKeys = Array.isArray(ord.license_keys) ? ord.license_keys : [];
+                    licWrap.replaceChildren();
+                    if (lKeys.length) {
+                        licWrap.hidden = false;
+                        licWrap.appendChild(makeTextEl('span', 'Issued License Key(s)', 'font-size: 12px; color: var(--sp-text-secondary);'));
+                        lKeys.forEach((k) => {
+                            licWrap.appendChild(makeTextEl('code', String(k), 'font-size: 12px;'));
+                        });
+                    } else {
+                        licWrap.hidden = true;
+                    }
+
+                    if (ord.customer_note) {
+                        noteWrap.hidden = false;
+                        noteWrap.textContent = `Order note: ${ord.customer_note}`;
+                    } else {
+                        noteWrap.hidden = true;
+                        noteWrap.textContent = '';
+                    }
+
+                    if (typeof dialog.showModal === 'function') {
+                        dialog.showModal();
+                    } else {
+                        dialog.setAttribute('open', 'open');
+                    }
+                }
+
+                function closeOrderReceipt() {
+                    if (typeof dialog.close === 'function' && dialog.open) {
+                        dialog.close();
+                    } else {
+                        dialog.removeAttribute('open');
+                    }
+                    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+                        lastTrigger.focus();
+                    }
+                }
+
+                document.querySelectorAll('.js-view-order').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-order-index'));
+                        openOrderReceipt(idx, btn);
+                    });
+                });
+
+                closeX?.addEventListener('click', closeOrderReceipt);
+                closeBtn?.addEventListener('click', closeOrderReceipt);
+                printBtn?.addEventListener('click', () => window.print());
+                dialog.addEventListener('click', (e) => {
+                    if (e.target === dialog) closeOrderReceipt();
+                });
+
+                const urlOrder = new URLSearchParams(window.location.search).get('view_order');
+                if (urlOrder) {
+                    const matchIdx = orders.findIndex((o) => String(o.order_number) === urlOrder || String(o.order_id) === urlOrder);
+                    if (matchIdx >= 0) openOrderReceipt(matchIdx, null);
+                }
+            })();
+            </script>
         <?php endif; ?>
     </section>
 

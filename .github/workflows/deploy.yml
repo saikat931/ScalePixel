@@ -125,9 +125,19 @@ jobs:
                       continue
                   files_to_sync.append((full, rel))
 
-          # Put critical entrypoints first so homepage/header recover immediately
-          priority = {"index.php": 0, "includes/header.php": 1, "includes/footer.php": 2, "includes/UserSession.php": 3, "includes/LicenseGuard.php": 4}
+          import subprocess
+
+          # Put critical entrypoints first so homepage/header/dashboard recover immediately
+          priority = {"index.php": 0, "includes/header.php": 1, "includes/footer.php": 2, "includes/UserSession.php": 3, "includes/LicenseGuard.php": 4, "api-dashboard.php": 5}
           files_to_sync.sort(key=lambda item: (priority.get(item[1], 10), item[1]))
+
+          changed_files = set()
+          try:
+              diff_out = subprocess.check_output(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], text=True)
+              changed_files = {line.strip().replace("\\", "/") for line in diff_out.splitlines() if line.strip()}
+          except Exception:
+              pass
+          force_upload = set(priority.keys()) | changed_files
 
           ftp = connect_ftp()
           for old_file in ("/htdocs/live-sites.php", "/htdocs/includes/LiveSites.php", "/htdocs/.ftp-deploy-sync-state.json"):
@@ -140,7 +150,7 @@ jobs:
           # Fast-skip static 108-file sodium_compat vendor tree if autoload.php is already intact on remote
           autoload_local = os.path.join("includes", "sodium_compat", "autoload.php")
           skip_sodium = False
-          if os.path.exists(autoload_local):
+          if os.path.exists(autoload_local) and not any(p.startswith("includes/sodium_compat/") for p in changed_files):
               if remote_size(ftp, posixpath.join(REMOTE_ROOT, "includes/sodium_compat/autoload.php")) == os.path.getsize(autoload_local):
                   skip_sodium = True
                   print("Vendor includes/sodium_compat already intact on remote; skipping 108 vendor checks.")
@@ -155,10 +165,8 @@ jobs:
               local_sz = os.path.getsize(full)
               rpath = posixpath.join(REMOTE_ROOT, rel)
               rdir = posixpath.dirname(rpath)
-              _, ext = posixpath.splitext(rel)
-              is_core = (ext.lower() in ALWAYS_UPLOAD_EXT or rel.endswith(".htaccess")) and not rel.startswith("includes/sodium_compat/")
 
-              if not is_core:
+              if rel not in force_upload:
                   cur_sz = remote_size(ftp, rpath)
                   if cur_sz == local_sz and cur_sz >= 0:
                       skipped += 1
