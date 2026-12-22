@@ -58,26 +58,39 @@ jobs:
               return False
 
           def connect_ftp():
-              try:
-                  ftp = ftplib.FTP(timeout=25)
-                  ftp.connect(HOST, 21)
-                  ftp.login(USER, PASS)
-                  ftp.set_pasv(True)
-                  ftp.voidcmd("TYPE I")
-                  return ftp
-              except ftplib.error_perm as e:
-                  if "530" in str(e) and "encryption" in str(e).lower():
-                      ctx = ssl.create_default_context()
-                      ctx.check_hostname = False
-                      ctx.verify_mode = ssl.CERT_NONE
-                      ftps = ftplib.FTP_TLS(context=ctx, timeout=25)
-                      ftps.connect(HOST, 21)
-                      ftps.login(USER, PASS)
-                      ftps.prot_p()
-                      ftps.set_pasv(True)
-                      ftps.voidcmd("TYPE I")
-                      return ftps
-                  raise
+              last_err = None
+              for c_attempt in range(1, 5):
+                  try:
+                      ftp = ftplib.FTP(timeout=25)
+                      ftp.connect(HOST, 21)
+                      ftp.login(USER, PASS)
+                      ftp.set_pasv(True)
+                      ftp.voidcmd("TYPE I")
+                      return ftp
+                  except ftplib.error_perm as e:
+                      last_err = e
+                      if "530" in str(e) and "encryption" in str(e).lower():
+                          ctx = ssl.create_default_context()
+                          ctx.check_hostname = False
+                          ctx.verify_mode = ssl.CERT_NONE
+                          ftps = ftplib.FTP_TLS(context=ctx, timeout=25)
+                          ftps.connect(HOST, 21)
+                          ftps.login(USER, PASS)
+                          ftps.prot_p()
+                          ftps.set_pasv(True)
+                          ftps.voidcmd("TYPE I")
+                          return ftps
+                      if c_attempt < 4:
+                          time.sleep(4.0)
+                          continue
+                      raise
+                  except Exception as e:
+                      last_err = e
+                      if c_attempt < 4:
+                          time.sleep(4.0)
+                          continue
+                      raise
+              raise last_err
 
           def remote_size(ftp, rpath):
               try:
@@ -139,14 +152,14 @@ jobs:
               if skip_sodium and rel.startswith("includes/sodium_compat/"):
                   skipped += 1
                   continue
-              if ops_in_session >= 35:
+              if ops_in_session >= 80:
                   try:
                       ftp.quit()
                   except Exception:
                       pass
                   known_dirs.clear()
                   known_dirs.add("/")
-                  time.sleep(0.5)
+                  time.sleep(3.0)
                   ftp = connect_ftp()
                   ops_in_session = 0
 
