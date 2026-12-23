@@ -125,9 +125,16 @@ jobs:
 
           import subprocess
 
-          # Put critical entrypoints first so homepage/header/dashboard recover immediately
-          priority = {"index.php": 0, "includes/header.php": 1, "includes/footer.php": 2, "includes/UserSession.php": 3, "includes/LicenseGuard.php": 4, "api-dashboard.php": 5}
-          files_to_sync.sort(key=lambda item: (priority.get(item[1], 10), item[1]))
+          # Put critical entrypoints first, and vendor sodium_compat (108 files) last
+          priority = {"index.php": 0, "includes/header.php": 1, "includes/footer.php": 2, "includes/UserSession.php": 3, "includes/LicenseGuard.php": 4, "api-dashboard.php": 5, "sso-login.php": 6, "sso-callback.php": 7, "logout.php": 8, "license-checkout.php": 9}
+          def sort_key(item):
+              rel = item[1]
+              if rel in priority:
+                  return (0, priority[rel], rel)
+              if rel.startswith("includes/sodium_compat/"):
+                  return (2, 0, rel)
+              return (1, 0, rel)
+          files_to_sync.sort(key=sort_key)
 
           changed_files = set()
           try:
@@ -168,6 +175,7 @@ jobs:
 
           uploaded = 0
           skipped = 0
+          failed_files = []
           ops_in_session = 0
           for full, rel in files_to_sync:
               if skip_sodium and rel.startswith("includes/sodium_compat/"):
@@ -234,13 +242,16 @@ jobs:
                       ftp = connect_ftp()
                       ops_in_session = 0
               if not ok:
-                  print(f"FATAL: failed to verify {rel} ({local_sz} B)")
-                  sys.exit(1)
+                  print(f"ERROR: failed to verify {rel} ({local_sz} B)")
+                  failed_files.append(rel)
               time.sleep(0.05)
 
           try:
               ftp.quit()
           except Exception:
               pass
-          print(f"Deploy complete: {uploaded} uploaded & verified, {skipped} static files already matched size.")
+          print(f"Deploy summary: {uploaded} uploaded & verified, {skipped} skipped, {len(failed_files)} failed.")
+          if failed_files:
+              print("Failed files:", ", ".join(failed_files))
+              sys.exit(1)
           PY
