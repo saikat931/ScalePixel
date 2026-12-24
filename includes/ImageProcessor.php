@@ -397,13 +397,13 @@ class ImageProcessor {
     }
 
     /**
-     * Generate standard timestamped filename requested by user:
-     * e.g. provider_19_2026-11-26_12-30.jpg (or with seconds)
+     * Generate standard timestamped filename:
+     * e.g. teenypix_1_2026-11-26_12-30.jpg (or with seconds)
      */
-    public static function generateFilename($prefix = 'image', $extension = 'jpg', $includeSeconds = true) {
+    public static function generateFilename($prefix = 'teenypix_1', $extension = 'jpg', $includeSeconds = true) {
         $cleanPrefix = preg_replace('/[^a-zA-Z0-9_-]/', '', $prefix);
         if (empty($cleanPrefix)) {
-            $cleanPrefix = 'media';
+            $cleanPrefix = 'teenypix_1';
         }
         $dateFormat = $includeSeconds ? 'Y-m-d_H-i-s' : 'Y-m-d_H-i';
         $timestamp = date($dateFormat);

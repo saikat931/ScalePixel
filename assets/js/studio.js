@@ -227,14 +227,14 @@
     if (mode === 'avatar') {
       formatSelect.value = 'jpeg';
       qualitySlider.value = '80';
-      if (prefixInput && (!prefixInput.value.trim() || prefixInput.value === 'shop_19')) {
-        prefixInput.value = 'provider_19';
+      if (prefixInput && !prefixInput.value.trim()) {
+        prefixInput.value = 'teenypix_1';
       }
     } else if (mode === 'showcase') {
       formatSelect.value = 'webp';
       qualitySlider.value = '75';
-      if (prefixInput && prefixInput.value === 'provider_19') {
-        prefixInput.value = 'shop_19';
+      if (prefixInput && !prefixInput.value.trim()) {
+        prefixInput.value = 'teenypix_1';
       }
     } else if (mode === 'convert') {
       if (formatSelect.value === 'auto') {
@@ -382,6 +382,9 @@
         compareBox.hidden = true;
         compareEmpty.hidden = false;
       }
+      if (prefixInput && /^teenypix_\d+$/i.test(prefixInput.value.trim())) {
+        prefixInput.value = 'teenypix_1';
+      }
       showToast('Compression queue cleared.');
     });
   }
@@ -471,9 +474,8 @@
           formData.append('format', formatSelect.value);
         }
       }
-      if (prefixInput && prefixInput.value.trim()) {
-        formData.append('prefix', prefixInput.value.trim());
-      }
+      const currentPrefix = prefixInput && prefixInput.value.trim() ? prefixInput.value.trim() : 'teenypix_1';
+      formData.append('prefix', currentPrefix);
       if (includeSecondsCheck) {
         formData.append('include_seconds', includeSecondsCheck.checked ? '1' : '0');
       }
@@ -562,6 +564,12 @@
           });
           updateSessionMetrics();
           updateLiveQuotaUI(json.quota);
+          if (prefixInput) {
+            const match = currentPrefix.match(/^(.*_)(\d+)$/);
+            if (match && prefixInput.value.trim() === currentPrefix) {
+              prefixInput.value = `${match[1]}${Number(match[2]) + 1}`;
+            }
+          }
           loadComparison(comparePayload, false);
         } else {
           const errorMsg = (json && json.message) || `Request failed (${xhr.status})`;

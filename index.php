@@ -148,7 +148,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
 
             <div class="sp-field">
                 <label class="sp-label" for="prefix-input">Filename Prefix</label>
-                <input type="text" id="prefix-input" class="sp-input" placeholder="e.g. provider_19 or shop_22" value="provider_19">
+                <input type="text" id="prefix-input" class="sp-input" placeholder="e.g. teenypix_1 or teenypix_2" value="teenypix_1">
                 <span class="sp-helper" id="mode-hint">Auto Smart balances file size and clarity (WebP for PNG transparency, JPEG for photos).</span>
             </div>
 
@@ -392,7 +392,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
             <div class="sp-card-header">
                 <h4 class="sp-card-title"><?= sp_icon('user', '', 18) ?><span>Face &amp; Portrait Mode</span></h4>
             </div>
-            <p style="color: var(--sp-text-secondary);">Auto-crops avatars to a crisp 600&times;600 1:1 square and generates cache-busting filenames like <code>provider_19_2026-11-26_12-30.jpg</code>.</p>
+            <p style="color: var(--sp-text-secondary);">Auto-crops avatars to a crisp 600&times;600 1:1 square and generates cache-busting filenames like <code>teenypix_1_2026-11-26_12-30.jpg</code>.</p>
         </article>
 
         <article class="sp-glass">

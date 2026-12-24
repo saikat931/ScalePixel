@@ -118,7 +118,7 @@ try {
 }
 
 // Extraction options
-$prefix = ScalePixelSecurity::sanitizePrefix($_POST['prefix'] ?? 'media');
+$prefix = ScalePixelSecurity::sanitizePrefix($_POST['prefix'] ?? 'teenypix_1');
 $mode = trim($_POST['mode'] ?? 'balanced'); // avatar, document, gallery, showcase, balanced, max, lossless
 $format = strtolower(trim($_POST['format'] ?? 'auto'));
 $quality = isset($_POST['quality']) ? (int) $_POST['quality'] : 80;

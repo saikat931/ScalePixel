@@ -92,7 +92,7 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
                     <td style="color: var(--sp-accent); font-weight: 600;">prefix</td>
                     <td>string</td>
                     <td>media</td>
-                    <td>Filename prefix. Example: <code>provider_19</code> generates <code>provider_19_2026-11-26_12-30-45.jpg</code>.</td>
+                    <td>Filename prefix. Example: <code>teenypix_1</code> generates <code>teenypix_1_2026-11-26_12-30-45.jpg</code>.</td>
                 </tr>
                 <tr>
                     <td style="color: var(--sp-accent); font-weight: 600;">quality</td>
@@ -116,8 +116,8 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
   "status": "success",
   "message": "Image compressed and optimized successfully.",
   "data": {
-    "filename": "provider_19_2026-11-26_12-30-45.jpg",
-    "download_url": "https://teenypix.site.je/storage/temp/provider_19_2026-11-26_12-30-45.jpg",
+    "filename": "teenypix_1_2026-11-26_12-30-45.jpg",
+    "download_url": "https://teenypix.site.je/storage/temp/teenypix_1_2026-11-26_12-30-45.jpg",
     "original_size_kb": 8450.25,
     "compressed_size_kb": 74.82,
     "saved_bytes": 8576440,
@@ -202,7 +202,7 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
     <ul class="sp-feature-list">
         <li><?= sp_icon('check', '', 16) ?><span><strong>Auto Aspect-Fill &amp; Crop:</strong> Converts wide landscape or tall portrait photos into a clean 1:1 square (600&times;600 px).</span></li>
         <li><?= sp_icon('check', '', 16) ?><span><strong>Optimal Face JPEG Compression:</strong> Encodes with high-fidelity 80% JPEG, preserving skin tones while shrinking payloads.</span></li>
-        <li><?= sp_icon('check', '', 16) ?><span><strong>Timestamped Filename:</strong> Generates <code>prefix_YYYY-MM-DD_HH-mm-ss.jpg</code> (e.g. <code>provider_19_2026-11-26_12-30-45.jpg</code>) for cache-busting.</span></li>
+        <li><?= sp_icon('check', '', 16) ?><span><strong>Timestamped Filename:</strong> Generates <code>prefix_YYYY-MM-DD_HH-mm-ss.jpg</code> (e.g. <code>teenypix_1_2026-11-26_12-30-45.jpg</code>) for cache-busting.</span></li>
     </ul>
 </section>
 
