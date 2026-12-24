@@ -172,12 +172,12 @@ class ScalePixelLicenseGuard {
             'agency5'            => ['slug' => 'agency5', 'label' => 'Agency 5 Sites', 'monthly_quota' => 100000, 'max_file_mb' => 35],
             'agency'             => ['slug' => 'agency', 'label' => 'Agency Plan', 'monthly_quota' => 100000, 'max_file_mb' => 35],
 
-            'sp_dedicated_monthly' => ['slug' => 'sp_dedicated_monthly', 'label' => 'ScalePixel Dedicated Cloud — Monthly (₹199 / mo)', 'monthly_quota' => 0, 'max_file_mb' => 50],
-            'sp_dedicated_annual'  => ['slug' => 'sp_dedicated_annual', 'label' => 'ScalePixel Dedicated Cloud — Annual (₹1,990 / yr)', 'monthly_quota' => 0, 'max_file_mb' => 50],
-            'dedicated'            => ['slug' => 'sp_dedicated_monthly', 'label' => 'ScalePixel Dedicated Cloud — Monthly (₹199 / mo)', 'monthly_quota' => 0, 'max_file_mb' => 50],
-            'dedicated_annual'     => ['slug' => 'sp_dedicated_annual', 'label' => 'ScalePixel Dedicated Cloud — Annual (₹1,990 / yr)', 'monthly_quota' => 0, 'max_file_mb' => 50],
-            'sp_3year'             => ['slug' => 'sp_3year', 'label' => 'ScalePixel Enterprise — 3 Years (₹4,999 / 3 yrs)', 'monthly_quota' => 0, 'max_file_mb' => 50],
-            'enterprise_3year'     => ['slug' => 'sp_3year', 'label' => 'ScalePixel Enterprise — 3 Years (₹4,999 / 3 yrs)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'sp_dedicated_monthly' => ['slug' => 'sp_dedicated_monthly', 'label' => 'TeenyPix Dedicated Cloud — Monthly (₹199 / mo)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'sp_dedicated_annual'  => ['slug' => 'sp_dedicated_annual', 'label' => 'TeenyPix Dedicated Cloud — Annual (₹1,990 / yr)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'dedicated'            => ['slug' => 'sp_dedicated_monthly', 'label' => 'TeenyPix Dedicated Cloud — Monthly (₹199 / mo)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'dedicated_annual'     => ['slug' => 'sp_dedicated_annual', 'label' => 'TeenyPix Dedicated Cloud — Annual (₹1,990 / yr)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'sp_3year'             => ['slug' => 'sp_3year', 'label' => 'TeenyPix Enterprise — 3 Years (₹4,999 / 3 yrs)', 'monthly_quota' => 0, 'max_file_mb' => 50],
+            'enterprise_3year'     => ['slug' => 'sp_3year', 'label' => 'TeenyPix Enterprise — 3 Years (₹4,999 / 3 yrs)', 'monthly_quota' => 0, 'max_file_mb' => 50],
             'agency10_monthly'     => ['slug' => 'agency10_monthly', 'label' => 'Agency 10 Sites Monthly', 'monthly_quota' => 0, 'max_file_mb' => 50],
             'agency10_annual'      => ['slug' => 'agency10_annual', 'label' => 'Agency 10 Sites Annual', 'monthly_quota' => 0, 'max_file_mb' => 50],
             'agency10'             => ['slug' => 'agency10', 'label' => 'Agency 10 Sites', 'monthly_quota' => 0, 'max_file_mb' => 50],
@@ -294,14 +294,14 @@ class ScalePixelLicenseGuard {
         }
 
         if (($payload['status'] ?? '') !== 'active') {
-            return ['valid' => false, 'state' => 'revoked', 'code' => 'LICENSE_REVOKED', 'error' => 'Your ScalePixel license is no longer active.'];
+            return ['valid' => false, 'state' => 'revoked', 'code' => 'LICENSE_REVOKED', 'error' => 'Your TeenyPix license is no longer active.'];
         }
 
         $expiresAt = (string)($payload['expires_at'] ?? '');
         if ($expiresAt !== '' && strtolower($expiresAt) !== 'lifetime') {
             $expTs = strtotime($expiresAt . ' UTC');
             if ($expTs === false || $expTs < time()) {
-                return ['valid' => false, 'state' => 'expired', 'code' => 'LICENSE_EXPIRED', 'error' => 'Your ScalePixel license has expired.'];
+                return ['valid' => false, 'state' => 'expired', 'code' => 'LICENSE_EXPIRED', 'error' => 'Your TeenyPix license has expired.'];
             }
         }
 
@@ -693,7 +693,7 @@ class ScalePixelLicenseGuard {
         if (!$consume['allowed']) {
             $code = $ctx['tier_type'] === 'guest' ? 'GUEST_LIMIT_REACHED' : ($ctx['tier_type'] === 'free_user' ? 'FREE_QUOTA_EXCEEDED' : 'QUOTA_EXCEEDED');
             $msg = $ctx['tier_type'] === 'guest'
-                ? "Guest daily limit of {$limit} images reached. Sign in with your ScalePixel account for higher monthly limits."
+                ? "Guest daily limit of {$limit} images reached. Sign in with your TeenyPix account for higher monthly limits."
                 : "Monthly quota of {$limit} images reached for {$ctx['tier']}. Upgrade your plan to continue.";
             return [
                 'allowed'   => false,

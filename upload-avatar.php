@@ -9,7 +9,7 @@ $providerName = htmlspecialchars(trim($_GET['name'] ?? 'Service Provider'), ENT_
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Provider Photo - ScalePixel</title>
+    <title>Upload Provider Photo - TeenyPix</title>
     <link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
     <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,7 +58,7 @@ $providerName = htmlspecialchars(trim($_GET['name'] ?? 'Service Provider'), ENT_
     <main class="sp-avatar-shell sp-app" style="display: grid;">
         <section class="sp-glass sp-avatar-card" aria-label="Provider avatar upload">
             <div style="display: flex; justify-content: center;">
-                <span class="sp-eyebrow"><?= sp_icon('zap', '', 13) ?> ScalePixel Optimizer</span>
+                <span class="sp-eyebrow"><?= sp_icon('zap', '', 13) ?> TeenyPix Optimizer</span>
             </div>
 
             <div style="display: grid; gap: 6px;">
@@ -95,7 +95,7 @@ $providerName = htmlspecialchars(trim($_GET['name'] ?? 'Service Provider'), ENT_
             </a>
 
             <p class="sp-helper">
-                Powered by ScalePixel Engine &bull; ServEasy Mobile API
+                Powered by TeenyPix Engine &bull; ServEasy Mobile API
             </p>
         </section>
     </main>
@@ -123,7 +123,7 @@ $providerName = htmlspecialchars(trim($_GET['name'] ?? 'Service Provider'), ENT_
             uploadBtn.disabled = true;
             statusBox.style.display = 'flex';
             statusBox.className = 'sp-alert sp-state-pending';
-            statusBox.textContent = 'Optimizing photo with ScalePixel...';
+            statusBox.textContent = 'Optimizing photo with TeenyPix...';
 
             try {
                 const formData = new FormData();
@@ -148,7 +148,7 @@ $providerName = htmlspecialchars(trim($_GET['name'] ?? 'Service Provider'), ENT_
 
                 const spJson = await spRes.json();
                 if (spJson.status !== 'success' || !spJson.data || !spJson.data.download_url) {
-                    throw new Error(spJson.message || 'Optimization failed on ScalePixel');
+                    throw new Error(spJson.message || 'Optimization failed on TeenyPix');
                 }
 
                 let finalDownloadUrl = spJson.data.download_url;

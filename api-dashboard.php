@@ -35,8 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $userId > 0) {
             $ssoFlashError = 'Your login session expired. Please sign in again.';
         }
     } elseif ($action === 'generate') {
-        $appName = trim($_POST['app_name'] ?? 'ScalePixel App');
-        $plan = trim($_POST['plan'] ?? 'ScalePixel Subscription');
+        $appName = trim($_POST['app_name'] ?? 'TeenyPix App');
+        $plan = trim($_POST['plan'] ?? 'TeenyPix Subscription');
         $linkedKey = trim((string)($_POST['linked_license_key'] ?? ''));
         $createdKey = ScalePixelAuth::generateKeyPair($appName, $plan, $userId, $linkedKey !== '' ? $linkedKey : null);
     } elseif ($action === 'activate_license') {
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $userId > 0) {
         $res = ScalePixelLicenseGuard::activateOrVerifyKey($licKey, 'activate', null, $userId);
         if ($res['ok']) {
             $account = ScalePixelUserSession::refreshAccount(true);
-            $licenseSuccessMsg = 'License activated & Ed25519 verified for ' . ($res['plan']['label'] ?? 'ScalePixel') . '.';
+            $licenseSuccessMsg = 'License activated & Ed25519 verified for ' . ($res['plan']['label'] ?? 'TeenyPix') . '.';
         } else {
             $licenseErrorMsg = $res['error'] ?? 'License activation failed.';
             $prefillLicenseKey = $licKey;
@@ -93,7 +93,7 @@ foreach ($allKeys as $info) {
 }
 $totalMbSaved = round($totalBytesSaved / (1024 * 1024), 2);
 
-$pageTitle = 'ScalePixel - Account, Billing, Licenses & API Keys';
+$pageTitle = 'TeenyPix - Account, Billing, Licenses & API Keys';
 $activeNav = 'keys';
 $pageEyebrow = $isLoggedIn ? ('Signed in as ' . (string)$user['email']) : 'Account Required';
 $pageHeading = 'Plan usage, billing & API keys';
@@ -126,7 +126,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="sp-badge">Not Logged In</span>
         </div>
         <p style="color: var(--sp-text-secondary);">
-            Use the exact same account you use when purchasing a plan on License Server. Once signed in, ScalePixel displays only <strong>your own</strong> active license keys, Razorpay/WooCommerce payment history, live monthly usage, and personal API keys.
+            Use the exact same account you use when purchasing a plan on License Server. Once signed in, TeenyPix displays only <strong>your own</strong> active license keys, Razorpay/WooCommerce payment history, live monthly usage, and personal API keys.
         </p>
         <div class="sp-metrics">
             <div class="sp-metric">
@@ -220,7 +220,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="sp-card-header" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
             <h3 class="sp-card-title" id="owned-licenses-heading">
                 <?= sp_icon('shield-check', '', 18) ?>
-                <span>My ScalePixel Licenses (<?= count($userLicenses) ?>)</span>
+                <span>My TeenyPix Licenses (<?= count($userLicenses) ?>)</span>
             </h3>
             <?php if (!empty($licenseStatus['valid'])): ?>
                 <span class="sp-badge sp-badge-success">Site Active: <?= htmlspecialchars(ScalePixelLicenseGuard::maskKey((string)$licenseStatus['license_key']), ENT_QUOTES, 'UTF-8') ?></span>
@@ -334,7 +334,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php if (empty($userOrders)): ?>
             <div class="sp-empty">
                 <p style="font-weight: 500; color: var(--sp-text); margin-bottom: 4px;">No payments recorded on this account yet</p>
-                <p class="sp-helper">Subscribe to any ScalePixel plan to see your WooCommerce &amp; Razorpay payment receipts here.</p>
+                <p class="sp-helper">Subscribe to any TeenyPix plan to see your WooCommerce &amp; Razorpay payment receipts here.</p>
             </div>
         <?php else: ?>
             <div class="sp-table-wrap">
@@ -386,7 +386,7 @@ require_once __DIR__ . '/includes/header.php';
                 </table>
             </div>
 
-            <!-- In-App Order Receipt Dialog (stays inside ScalePixel) -->
+            <!-- In-App Order Receipt Dialog (stays inside TeenyPix) -->
             <dialog
                 id="sp-order-receipt-dialog"
                 class="sp-dialog"
@@ -505,7 +505,7 @@ require_once __DIR__ . '/includes/header.php';
                     itemsBody.replaceChildren();
                     const lineItems = Array.isArray(ord.line_items) && ord.line_items.length
                         ? ord.line_items
-                        : [{ name: ord.items || 'ScalePixel Subscription', qty: 1, total: ord.total || '0.00' }];
+                        : [{ name: ord.items || 'TeenyPix Subscription', qty: 1, total: ord.total || '0.00' }];
                     lineItems.forEach((it) => {
                         const tr = document.createElement('tr');
                         tr.appendChild(makeTextEl('td', String(it.name || 'Item'), 'font-weight: 500; color: var(--sp-text);'));
@@ -631,7 +631,7 @@ require_once __DIR__ . '/includes/header.php';
             <div class="sp-card-header" style="margin-bottom: 12px;">
                 <h3 class="sp-card-title sp-state-success">
                     <?= sp_icon('check-circle-2', 'sp-state-success', 20) ?>
-                    <span>New ScalePixel API key generated</span>
+                    <span>New TeenyPix API key generated</span>
                 </h3>
                 <span class="sp-badge sp-badge-success">Save Secret Now</span>
             </div>

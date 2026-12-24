@@ -1,5 +1,5 @@
 /**
- * ScalePixel TypeScript Client SDK - Drop-in integration for React Native & Mobile Apps
+ * TeenyPix TypeScript Client SDK - Drop-in integration for React Native & Mobile Apps
  */
 
 export interface ScalePixelResponse {
@@ -119,8 +119,8 @@ export class ScalePixelClient {
       const response = await fetch(`${this.apiUrl}${endpoint}`, {
         method: 'POST',
         headers: {
-          'X-ScalePixel-Key': this.sourceKey,
-          'X-ScalePixel-Secret': this.secretKey,
+          'X-TeenyPix-Key': this.sourceKey,
+          'X-TeenyPix-Secret': this.secretKey,
           'Authorization': `Bearer ${this.secretKey}`,
         },
         body: formData,
@@ -131,7 +131,7 @@ export class ScalePixelClient {
     } catch (error: any) {
       return {
         status: 'error',
-        message: error?.message || 'Failed to connect to ScalePixel API service',
+        message: error?.message || 'Failed to connect to TeenyPix API service',
       };
     }
   }

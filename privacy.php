@@ -1,23 +1,23 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
 
-$pageTitle = 'Privacy Policy - ScalePixel';
+$pageTitle = 'Privacy Policy - TeenyPix';
 $activeNav = 'privacy';
 $pageEyebrow = 'Last Updated: November 26, 2026';
 $pageHeading = 'Privacy Policy';
-$pageSubtitle = 'Effective immediately. How ScalePixel handles ephemeral image payloads and operational API metadata.';
+$pageSubtitle = 'Effective immediately. How TeenyPix handles ephemeral image payloads and operational API metadata.';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <article class="sp-glass sp-prose">
     <p>
-        At <strong>ScalePixel</strong>, accessible from our official domains and APIs, the privacy of our visitors and API consumers is of paramount importance. This Privacy Policy outlines the types of information we process and how it is protected under global privacy standards, including GDPR and CCPA.
+        At <strong>TeenyPix</strong>, accessible from our official domains and APIs, the privacy of our visitors and API consumers is of paramount importance. This Privacy Policy outlines the types of information we process and how it is protected under global privacy standards, including GDPR and CCPA.
     </p>
 
     <h2>1. Zero Persistent Data Storage Guarantee</h2>
     <p>
-        Unlike traditional cloud storage providers, <strong>ScalePixel is a stateless media processing engine</strong>:
+        Unlike traditional cloud storage providers, <strong>TeenyPix is a stateless media processing engine</strong>:
     </p>
     <ul>
         <li>Images uploaded to our interactive studio or REST API are processed in-memory.</li>
@@ -35,7 +35,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <h2>3. Image Content &amp; Copyright Ownership</h2>
     <p>
-        You retain 100% intellectual property rights and copyright to any image you submit through ScalePixel. ScalePixel claims no rights, licenses, or ownership over your content.
+        You retain 100% intellectual property rights and copyright to any image you submit through TeenyPix. TeenyPix claims no rights, licenses, or ownership over your content.
     </p>
 
     <h2>4. Data Security</h2>
@@ -45,7 +45,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <h2>5. Contact Data Protection Officer</h2>
     <p>
-        For privacy inquiries or compliance audits, contact our Data Protection Team via <a href="contact.php">privacy@scalepixel.io</a>.
+        For privacy inquiries or compliance audits, contact our Data Protection Team via <a href="contact.php">privacy@teenypix.site.je</a>.
     </p>
 </article>
 

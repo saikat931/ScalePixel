@@ -1,6 +1,6 @@
 <?php
 /**
- * ScalePixel PHP Client SDK - Drop-in integration for Web & PHP Backend Applications
+ * TeenyPix PHP Client SDK - Drop-in integration for Web & PHP Backend Applications
  */
 
 class ScalePixelClient {
@@ -70,8 +70,8 @@ class ScalePixelClient {
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'X-ScalePixel-Key: ' . $this->sourceKey,
-            'X-ScalePixel-Secret: ' . $this->secretKey,
+            'X-TeenyPix-Key: ' . $this->sourceKey,
+            'X-TeenyPix-Secret: ' . $this->secretKey,
             'Authorization: Bearer ' . $this->secretKey,
         ]);
 
@@ -81,12 +81,12 @@ class ScalePixelClient {
         curl_close($ch);
 
         if ($error) {
-            return ['status' => 'error', 'message' => "ScalePixel cURL Error: {$error}"];
+            return ['status' => 'error', 'message' => "TeenyPix cURL Error: {$error}"];
         }
 
         $decoded = json_decode($response, true);
         if (!$decoded) {
-            return ['status' => 'error', 'message' => "Invalid response from ScalePixel (HTTP {$httpCode})", 'raw' => $response];
+            return ['status' => 'error', 'message' => "Invalid response from TeenyPix (HTTP {$httpCode})", 'raw' => $response];
         }
 
         return $decoded;

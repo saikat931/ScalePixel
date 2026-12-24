@@ -1,29 +1,29 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
 
-$pageTitle = 'Terms of Service - ScalePixel';
+$pageTitle = 'Terms of Service - TeenyPix';
 $activeNav = 'terms';
 $pageEyebrow = 'Last Updated: November 26, 2026';
 $pageHeading = 'Terms of Service';
-$pageSubtitle = 'Effective immediately. Permitted usage, fair rate limits, and service terms for ScalePixel.';
+$pageSubtitle = 'Effective immediately. Permitted usage, fair rate limits, and service terms for TeenyPix.';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <article class="sp-glass sp-prose">
     <p>
-        Welcome to <strong>ScalePixel</strong>. By accessing our website, web tools, or developer REST APIs, you agree to comply with and be bound by the following terms and conditions.
+        Welcome to <strong>TeenyPix</strong>. By accessing our website, web tools, or developer REST APIs, you agree to comply with and be bound by the following terms and conditions.
     </p>
 
     <h2>1. Permitted Use</h2>
-    <p>ScalePixel grants you a revocable, non-exclusive, non-transferable license to access our platform for lawful media processing and compression:</p>
+    <p>TeenyPix grants you a revocable, non-exclusive, non-transferable license to access our platform for lawful media processing and compression:</p>
     <ul>
-        <li>You may use ScalePixel for personal, commercial, non-profit, or enterprise production workflows.</li>
-        <li>You may integrate ScalePixel REST APIs into mobile applications, websites, content management systems, and backend servers.</li>
+        <li>You may use TeenyPix for personal, commercial, non-profit, or enterprise production workflows.</li>
+        <li>You may integrate TeenyPix REST APIs into mobile applications, websites, content management systems, and backend servers.</li>
     </ul>
 
     <h2>2. Prohibited Content &amp; Activities</h2>
-    <p>You agree not to utilize ScalePixel to process, transmit, or store:</p>
+    <p>You agree not to utilize TeenyPix to process, transmit, or store:</p>
     <ul>
         <li>Content that is unlawful, abusive, defamatory, or violates child exploitation laws.</li>
         <li>Malicious code, polyglot image exploits, steganographic malware, or DDoS attack payloads.</li>
@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <h2>4. Service Availability &amp; Modifications</h2>
     <p>
-        ScalePixel strives for 99.99% uptime. However, services are provided on an "AS IS" and "AS AVAILABLE" basis. We reserve the right to modify, upgrade, or deprecate endpoints with reasonable developer notice.
+        TeenyPix strives for 99.99% uptime. However, services are provided on an "AS IS" and "AS AVAILABLE" basis. We reserve the right to modify, upgrade, or deprecate endpoints with reasonable developer notice.
     </p>
 
     <h2>5. Termination</h2>

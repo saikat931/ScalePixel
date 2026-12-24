@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['name'])) {
     $sentSuccess = true;
 }
 
-$pageTitle = 'Contact Support & Enterprise Inquiries - ScalePixel';
+$pageTitle = 'Contact Support & Enterprise Inquiries - TeenyPix';
 $activeNav = 'contact';
 $pageEyebrow = 'Support & SLA Assistance';
 $pageHeading = 'Contact & developer support';
@@ -78,12 +78,12 @@ require_once __DIR__ . '/includes/header.php';
 
         <div class="sp-metric">
             <span class="sp-metric-label"><?= sp_icon('mail', '', 14) ?> Direct Support</span>
-            <span class="sp-metric-value is-compact">support@scalepixel.io</span>
+            <span class="sp-metric-value is-compact">support@teenypix.site.je</span>
         </div>
 
         <div class="sp-metric">
             <span class="sp-metric-label"><?= sp_icon('code-2', '', 14) ?> Core Engineering</span>
-            <span class="sp-metric-value is-compact">dev@scalepixel.io</span>
+            <span class="sp-metric-value is-compact">dev@teenypix.site.je</span>
         </div>
 
         <div class="sp-alert" style="color: var(--sp-text-secondary); border-color: var(--sp-border-glass);">

@@ -8,7 +8,7 @@ $spLiveQuota = ScalePixelLicenseGuard::getLiveUsageSnapshot($spAccount);
 $currentScript = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
 
 if (!isset($pageTitle)) {
-    $pageTitle = 'ScalePixel - Universal Image Compression & Conversion Engine';
+    $pageTitle = 'TeenyPix - Universal Image Compression & Conversion Engine';
 }
 if (!isset($activeNav)) {
     $activeNav = 'home';
@@ -34,7 +34,7 @@ $navItems = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-    <meta name="description" content="ScalePixel is a high-performance image compression and universal format conversion engine. Convert and compress JPG, PNG, WebP, AVIF with enterprise REST APIs.">
+    <meta name="description" content="TeenyPix is a high-performance image compression and universal format conversion engine. Convert and compress JPG, PNG, WebP, AVIF with enterprise REST APIs.">
     <link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
     <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -50,10 +50,10 @@ $navItems = [
         <aside class="sp-sidebar" id="sp-sidebar" aria-label="Primary navigation">
             <div class="sp-sidebar-top">
                 <div class="sp-sidebar-top-row">
-                    <a href="index.php" class="sp-logo" aria-label="ScalePixel home">
+                    <a href="index.php" class="sp-logo" aria-label="TeenyPix home">
                         <span class="sp-logo-badge"><?= sp_brand_mark(40) ?></span>
                         <span class="sp-logo-text">
-                            <span class="sp-logo-wordmark">Scale<span>Pixel</span></span>
+                            <span class="sp-logo-wordmark">Teeny<span>Pix</span></span>
                             <span class="sp-logo-sub">Image Studio</span>
                         </span>
                     </a>
@@ -67,7 +67,7 @@ $navItems = [
                     </button>
                 </div>
 
-                <nav aria-label="ScalePixel sections">
+                <nav aria-label="TeenyPix sections">
                     <ul class="sp-nav">
                         <?php foreach ($navItems as $item): ?>
                             <?php $isActive = ($activeNav === $item['id']); ?>

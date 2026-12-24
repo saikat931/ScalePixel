@@ -39,7 +39,7 @@ ServerSignature Off
     # CORS (For API endpoints)
     Header set Access-Control-Allow-Origin "*"
     Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
-    Header set Access-Control-Allow-Headers "Content-Type, Authorization, X-ScalePixel-Key, X-ScalePixel-Secret, X-API-Key, X-API-Secret"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization, X-TeenyPix-Key, X-TeenyPix-Secret, X-ScalePixel-Key, X-ScalePixel-Secret, X-API-Key, X-API-Secret"
 </IfModule>
 
 # 3. PHP Environment Hardening

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
 
-$pageTitle = 'ScalePixel - REST API Documentation & Integration Guide';
+$pageTitle = 'TeenyPix - REST API Documentation & Integration Guide';
 $activeNav = 'docs';
 $pageEyebrow = 'Developer Documentation';
 $pageHeading = 'REST API reference';
@@ -17,7 +17,7 @@ require_once __DIR__ . '/includes/header.php';
     <a href="#compress" class="sp-pill">2. /compress API</a>
     <a href="#convert" class="sp-pill">3. /convert API</a>
     <a href="#avatar-mode" class="sp-pill">4. Avatar Mode &amp; Naming</a>
-    <a href="#scalepixel-sdk" class="sp-pill">5. ScalePixel SDKs</a>
+    <a href="#scalepixel-sdk" class="sp-pill">5. TeenyPix SDKs</a>
 </nav>
 
 <!-- 1. Authentication -->
@@ -29,13 +29,13 @@ require_once __DIR__ . '/includes/header.php';
         </h2>
     </div>
     <p style="color: var(--sp-text-secondary); margin-bottom: 16px;">
-        Every API request must include your ScalePixel credentials via HTTP headers or Bearer token authorization.
+        Every API request must include your TeenyPix credentials via HTTP headers or Bearer token authorization.
     </p>
 
     <h4>Method A: HTTP Headers (Recommended)</h4>
     <div class="sp-code-wrap">
-        <pre class="sp-code" id="code-auth-headers">X-ScalePixel-Key: sp_live_pk_YOUR_API_KEY
-X-ScalePixel-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
+        <pre class="sp-code" id="code-auth-headers">X-TeenyPix-Key: sp_live_pk_YOUR_API_KEY
+X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
         <button type="button" class="sp-btn sp-btn-sm" data-copy-target="code-auth-headers" style="margin-top: 8px;">
             <?= sp_icon('copy', '', 14) ?>
             <span>Copy Headers</span>
@@ -117,7 +117,7 @@ X-ScalePixel-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
   "message": "Image compressed and optimized successfully.",
   "data": {
     "filename": "provider_19_2026-11-26_12-30-45.jpg",
-    "download_url": "http://localhost/ScalePixel/storage/temp/provider_19_2026-11-26_12-30-45.jpg",
+    "download_url": "https://teenypix.site.je/storage/temp/provider_19_2026-11-26_12-30-45.jpg",
     "original_size_kb": 8450.25,
     "compressed_size_kb": 74.82,
     "saved_bytes": 8576440,
@@ -206,12 +206,12 @@ X-ScalePixel-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
     </ul>
 </section>
 
-<!-- 5. ScalePixel SDK Integration -->
+<!-- 5. TeenyPix SDK Integration -->
 <section class="sp-glass" id="scalepixel-sdk">
     <div class="sp-card-header">
         <h2 class="sp-card-title" style="font-size: 20px;">
             <?= sp_icon('code-2', '', 18) ?>
-            <span>5. ScalePixel Client Integration SDKs</span>
+            <span>5. TeenyPix Client Integration SDKs</span>
         </h2>
     </div>
     <p style="color: var(--sp-text-secondary); margin-bottom: 16px;">
@@ -222,10 +222,10 @@ X-ScalePixel-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
     <div class="sp-code-wrap">
         <pre class="sp-code" id="code-sdk-ts">import { ScalePixelClient } from './integrations/ScalePixelClient';
 
-const scalePixel = new ScalePixelClient('http://localhost/ScalePixel/api/v1');
+const teenyPix = new ScalePixelClient('https://teenypix.site.je/api/v1');
 
 // Upload &amp; compress Provider Avatar in 1 line:
-const result = await scalePixel.compressAvatar(selectedPhotoUri, providerId);
+const result = await teenyPix.compressAvatar(selectedPhotoUri, providerId);
 console.log('New Avatar URL:', result.data.download_url);
 console.log('Saved:', result.data.saved_percent + '%');</pre>
         <button type="button" class="sp-btn sp-btn-sm" data-copy-target="code-sdk-ts" style="margin-top: 8px;">

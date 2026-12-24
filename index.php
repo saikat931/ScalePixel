@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/UserSession.php';
 $spIdxAccount = ScalePixelUserSession::getAccount();
 $spIdxUser = $spIdxAccount['user'] ?? null;
 
-$pageTitle = 'ScalePixel - Universal Image Compression & Conversion Engine';
+$pageTitle = 'TeenyPix - Universal Image Compression & Conversion Engine';
 $activeNav = 'home';
 $pageEyebrow = 'Quantum Media Engine v1.0';
 $pageHeading = 'Compress & convert any image';
@@ -214,14 +214,14 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
         </div>
 
         <div class="sp-compare" id="compare-box" hidden>
-            <img id="after-img" src="" alt="ScalePixel compressed image">
+            <img id="after-img" src="" alt="TeenyPix compressed image">
             <img id="before-img" src="" class="sp-compare-before" alt="Original uploaded image">
             <span class="sp-image-label sp-image-label-left">
                 <strong>Original</strong>
                 <span id="compare-before-meta">&mdash;</span>
             </span>
             <span class="sp-image-label sp-image-label-right">
-                <strong>ScalePixel</strong>
+                <strong>TeenyPix</strong>
                 <span id="compare-after-meta">&mdash;</span>
             </span>
             <div class="sp-compare-line" aria-hidden="true"></div>
@@ -299,7 +299,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
         <div class="sp-glass sp-pricing-card">
             <div style="display: grid; gap: 14px;">
                 <div>
-                    <h4>ScalePixel Dedicated Cloud</h4>
+                    <h4>TeenyPix Dedicated Cloud</h4>
                     <p class="sp-helper" style="margin-top: 4px;">For high-scale enterprise platforms and SaaS ecosystems.</p>
                 </div>
                 <div class="sp-price" id="price-dedicated">&#8377;199 <span>/ month</span></div>
@@ -319,7 +319,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
         <div class="sp-glass sp-pricing-card is-featured" style="max-width: 560px;">
             <div style="display: grid; gap: 14px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                    <h4>ScalePixel Enterprise &mdash; 3 Years</h4>
+                    <h4>TeenyPix Enterprise &mdash; 3 Years</h4>
                     <span class="sp-badge sp-badge-accent">3-Year Lock-In</span>
                 </div>
                 <p class="sp-helper">Full Unlimited Cloud &amp; multi-site SaaS licensing locked in for 36 months (1,095 days).</p>
@@ -413,7 +413,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
             <div class="sp-card-header">
                 <h4 class="sp-card-title"><?= sp_icon('key', '', 18) ?><span>Dual-Key REST API</span></h4>
             </div>
-            <p style="color: var(--sp-text-secondary);">Authenticate cleanly via <code>X-ScalePixel-Key</code> &amp; <code>X-ScalePixel-Secret</code> headers or Bearer tokens.</p>
+            <p style="color: var(--sp-text-secondary);">Authenticate cleanly via <code>X-TeenyPix-Key</code> &amp; <code>X-TeenyPix-Secret</code> headers or Bearer tokens.</p>
         </article>
 
         <article class="sp-glass">
@@ -445,7 +445,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
             <thead>
                 <tr>
                     <th>FEATURE</th>
-                    <th style="color: var(--sp-accent);">SCALEPIXEL</th>
+                    <th style="color: var(--sp-accent);">TEENYPIX</th>
                     <th>TINYPNG</th>
                     <th>CLOUDINARY</th>
                     <th>CLOUDCONVERT</th>

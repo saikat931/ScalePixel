@@ -1,5 +1,5 @@
 /**
- * ScalePixel - Interactive Studio, Navigation & UI Engine
+ * TeenyPix - Interactive Studio, Navigation & UI Engine
  * Handles accessible mobile drawer, toast feedback, clipboard copy,
  * mode tabs, custom range sliders, real XHR upload progress, and comparison slider.
  */

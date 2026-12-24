@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
 
-$pageTitle = 'Legal Disclaimer - ScalePixel';
+$pageTitle = 'Legal Disclaimer - TeenyPix';
 $activeNav = 'disclaimer';
 $pageEyebrow = 'Last Updated: November 26, 2026';
 $pageHeading = 'Legal Disclaimer';
@@ -13,16 +13,16 @@ require_once __DIR__ . '/includes/header.php';
 <article class="sp-glass sp-prose">
     <h2>1. General Information Disclaimer</h2>
     <p>
-        The information, software tools, and API services provided by <strong>ScalePixel</strong> are for general media processing, image optimization, and universal format transcoding purposes. All services are provided in good faith.
+        The information, software tools, and API services provided by <strong>TeenyPix</strong> are for general media processing, image optimization, and universal format transcoding purposes. All services are provided in good faith.
     </p>
 
     <h2>2. No Warranty</h2>
     <p>
-        While ScalePixel employs state-of-the-art quantization and progressive encoding algorithms to maximize visual fidelity and minimize file sizes, we make no representations or warranties of any kind, express or implied, regarding the perfection, suitability, or exact pixel accuracy of compressed output for critical scientific, medical, forensic, or archival purposes.
+        While TeenyPix employs state-of-the-art quantization and progressive encoding algorithms to maximize visual fidelity and minimize file sizes, we make no representations or warranties of any kind, express or implied, regarding the perfection, suitability, or exact pixel accuracy of compressed output for critical scientific, medical, forensic, or archival purposes.
     </p>
 
     <h2>3. Limitation of Liability</h2>
-    <p>In no event shall ScalePixel, its founders, developers, or affiliates be liable for any direct, indirect, incidental, consequential, or punitive damages resulting from:</p>
+    <p>In no event shall TeenyPix, its founders, developers, or affiliates be liable for any direct, indirect, incidental, consequential, or punitive damages resulting from:</p>
     <ul>
         <li>Loss of original image data due to failure to maintain offline backup copies prior to compression.</li>
         <li>Temporary service interruptions, latency spikes, or network outages.</li>

@@ -7,7 +7,7 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-ScalePixel-Key, X-ScalePixel-Secret, X-API-Key, X-API-Secret');
+header('Access-Control-Allow-Headers: Content-Type, Authorization, X-TeenyPix-Key, X-TeenyPix-Secret, X-ScalePixel-Key, X-ScalePixel-Secret, X-API-Key, X-API-Secret');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
@@ -244,9 +244,9 @@ try {
         'data'    => $dataPayload,
         'quota'   => $licenseCheck['quota'] ?? null,
         'meta'    => [
-            'client'    => $auth['key_data']['name'] ?? 'ScalePixel Studio',
+            'client'    => $auth['key_data']['name'] ?? 'TeenyPix Studio',
             'plan'      => $licenseCheck['quota']['tier'] ?? ($auth['key_data']['plan'] ?? 'Free'),
-            'engine'    => 'ScalePixel Quantum Engine v1.0',
+            'engine'    => 'TeenyPix Quantum Engine v1.0',
             'timestamp' => date('Y-m-d H:i:s'),
         ]
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);

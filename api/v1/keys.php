@@ -7,7 +7,7 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-ScalePixel-Key, X-ScalePixel-Secret');
+header('Access-Control-Allow-Headers: Content-Type, Authorization, X-TeenyPix-Key, X-TeenyPix-Secret, X-ScalePixel-Key, X-ScalePixel-Secret');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
@@ -19,7 +19,7 @@ require_once __DIR__ . '/../../includes/Auth.php';
 $action = $_GET['action'] ?? $_POST['action'] ?? 'list';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'create') {
-    $appName = trim($_POST['app_name'] ?? 'ScalePixel Integration');
+    $appName = trim($_POST['app_name'] ?? 'TeenyPix Integration');
     $plan = trim($_POST['plan'] ?? 'Developer Free');
 
     $newKey = ScalePixelAuth::generateKeyPair($appName, $plan);

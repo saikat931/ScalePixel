@@ -35,7 +35,7 @@ class ScalePixelAuth {
 
         $defaultData = [
             'sp_live_pk_scalepixel_starter' => [
-                'name'         => 'ScalePixel Starter Engine',
+                'name'         => 'TeenyPix Starter Engine',
                 'secret'       => 'sp_live_sk_a92d8f1e4c7b30129481bfe48102a991',
                 'plan'         => 'Developer Starter (₹9 / month)',
                 'created_at'   => '2026-11-26 12:00:00',
@@ -46,7 +46,7 @@ class ScalePixelAuth {
                 'last_used'    => null,
             ],
             'sp_live_pk_scalepixel_pro' => [
-                'name'         => 'ScalePixel Pro Production',
+                'name'         => 'TeenyPix Pro Production',
                 'secret'       => 'sp_live_sk_e37104bfa9c820173491823abce04192',
                 'plan'         => 'Pro Enterprise (₹49 / month)',
                 'created_at'   => '2026-11-26 12:00:00',
@@ -57,7 +57,7 @@ class ScalePixelAuth {
                 'last_used'    => null,
             ],
             'sp_test_pk_developer_sandbox' => [
-                'name'         => 'ScalePixel Sandbox & Testing',
+                'name'         => 'TeenyPix Sandbox & Testing',
                 'secret'       => 'sp_test_sk_developer_sandbox_secret',
                 'plan'         => 'Developer Sandbox',
                 'created_at'   => '2026-11-26 12:00:00',
@@ -153,13 +153,15 @@ class ScalePixelAuth {
     public static function authenticate($allowWebToolSession = true) {
         $headers = self::getRequestHeaders();
 
-        $sourceKey = $headers['x-scalepixel-key'] 
+        $sourceKey = $headers['x-teenypix-key']
+            ?? $headers['x-scalepixel-key']
             ?? $headers['x-api-key'] 
             ?? $_POST['api_key'] 
             ?? $_GET['api_key'] 
             ?? null;
 
-        $secretKey = $headers['x-scalepixel-secret'] 
+        $secretKey = $headers['x-teenypix-secret']
+            ?? $headers['x-scalepixel-secret']
             ?? $headers['x-api-secret'] 
             ?? $_POST['api_secret'] 
             ?? $_GET['api_secret'] 
@@ -183,7 +185,7 @@ class ScalePixelAuth {
                     'authenticated' => true,
                     'is_web_client' => true,
                     'key_data'      => [
-                        'name' => 'ScalePixel Web Studio',
+                        'name' => 'TeenyPix Web Studio',
                         'plan' => 'Web Public',
                     ],
                     'source_key'    => 'web_studio_session',
@@ -194,7 +196,7 @@ class ScalePixelAuth {
         if (empty($sourceKey) && empty($secretKey)) {
             return [
                 'authenticated' => false,
-                'error'         => 'Missing API credentials. Provide X-ScalePixel-Key / X-ScalePixel-Secret headers or Bearer token.',
+                'error'         => 'Missing API credentials. Provide X-TeenyPix-Key / X-TeenyPix-Secret headers or Bearer token.',
             ];
         }
 
@@ -239,7 +241,7 @@ class ScalePixelAuth {
 
         return [
             'authenticated' => false,
-            'error'         => 'Invalid API credentials. Please verify your ScalePixel Source Key and Secret Key.',
+            'error'         => 'Invalid API credentials. Please verify your TeenyPix Source Key and Secret Key.',
         ];
     }
 

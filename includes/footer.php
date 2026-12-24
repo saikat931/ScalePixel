@@ -1,6 +1,6 @@
             <footer class="sp-footer">
                 <div>
-                    &copy; 2026 <strong>ScalePixel</strong>. Stateless image optimization &amp; format conversion engine.
+                    &copy; 2026 <strong>TeenyPix</strong>. Stateless image optimization &amp; format conversion engine.
                 </div>
                 <div class="sp-footer-links">
                     <a href="index.php">Studio</a>
