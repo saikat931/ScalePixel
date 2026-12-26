@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://teenypix.site.je/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://teenypix.site.je/assets/img/og-teenypix.png</image:loc>
+      <image:title>TeenyPix Free Online Image Compressor and WebP AVIF Converter</image:title>
+      <image:caption>Compress and convert JPG, PNG, WebP, and AVIF images online without losing quality</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://teenypix.site.je/docs.php</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://teenypix.site.je/about.php</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://teenypix.site.je/contact.php</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://teenypix.site.je/privacy.php</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://teenypix.site.je/terms.php</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://teenypix.site.je/disclaimer.php</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+</urlset>

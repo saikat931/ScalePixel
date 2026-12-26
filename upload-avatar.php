@@ -9,6 +9,7 @@ $providerName = htmlspecialchars(trim($_GET['name'] ?? 'Service Provider'), ENT_
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Upload Provider Photo - TeenyPix</title>
     <link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
     <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -62,7 +63,7 @@ $providerName = htmlspecialchars(trim($_GET['name'] ?? 'Service Provider'), ENT_
             </div>
 
             <div style="display: grid; gap: 6px;">
-                <h2 style="font-size: 24px;">Update profile photo</h2>
+                <h1 style="font-size: 24px;">Update profile photo</h1>
                 <p style="color: var(--sp-text-secondary); font-size: 13px;">
                     Take a photo or pick from your gallery. Optimized to 1:1 square JPEG (600&times;600).
                 </p>
@@ -73,7 +74,7 @@ $providerName = htmlspecialchars(trim($_GET['name'] ?? 'Service Provider'), ENT_
                     id="avatarPreview"
                     class="sp-avatar-img"
                     src="https://ui-avatars.com/api/?name=<?= urlencode($providerName ?: 'SP') ?>&background=3d3b2a&color=f5f8f2&size=160&bold=true"
-                    alt="Provider avatar preview"
+                    alt="Profile avatar preview for <?= $providerName ?>"
                 >
                 <div id="avatarLoading" class="sp-avatar-overlay">
                     <span class="sp-spinner" style="width: 28px; height: 28px;" aria-label="Uploading"></span>

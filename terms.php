@@ -1,11 +1,31 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
+require_once __DIR__ . '/includes/seo.php';
 
-$pageTitle = 'Terms of Service - TeenyPix';
+$spSeoBase = sp_seo_base_url();
+$pageTitle = 'Terms of Service – TeenyPix Image Optimizer & REST API';
+$pageDescription = 'Review the TeenyPix Terms of Service covering commercial and personal image compression, API fair usage rate limits, and service availability.';
+$pageKeywords = 'teenypix terms of service, image compression api terms, fair usage rate limiting';
 $activeNav = 'terms';
 $pageEyebrow = 'Last Updated: November 26, 2026';
-$pageHeading = 'Terms of Service';
+$pageHeading = 'Terms of Service – TeenyPix Image Optimizer & API';
 $pageSubtitle = 'Effective immediately. Permitted usage, fair rate limits, and service terms for TeenyPix.';
+
+$pageSchemas = [
+    [
+        '@type' => 'WebPage',
+        'name' => $pageTitle,
+        'description' => $pageDescription,
+        'url' => $spSeoBase . '/terms.php',
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'TeenyPix Studio', 'item' => $spSeoBase . '/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Terms of Service', 'item' => $spSeoBase . '/terms.php'],
+        ],
+    ],
+];
 
 require_once __DIR__ . '/includes/header.php';
 ?>

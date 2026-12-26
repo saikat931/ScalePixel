@@ -441,7 +441,7 @@
       rowWrap.innerHTML = `
         <div class="sp-queue-row">
           <div class="sp-file">
-            <img src="${originalPreviewUrl}" class="sp-file-thumb" alt="${escapeHtml(file.name)}">
+            <img src="${originalPreviewUrl}" class="sp-file-thumb" alt="Original image preview for ${escapeHtml(file.name)}">
             <div class="sp-file-details">
               <div class="sp-file-name">${escapeHtml(file.name)}</div>
               <div class="sp-file-size">${originalKbEstimate.toFixed(1)} KB &bull; Uploading...</div>
@@ -521,7 +521,8 @@
           const thumbImg = rowWrap.querySelector('.sp-file-thumb');
           if (thumbImg) {
             thumbImg.src = d.download_url;
-            thumbImg.alt = d.filename;
+            const fmtLabel = d.format ? String(d.format).toUpperCase() : (d.target_format ? String(d.target_format).toUpperCase() : 'optimized');
+            thumbImg.alt = `Compressed ${fmtLabel} image preview for ${d.filename} (${outputKb} KB)`;
           }
 
           const nameEl = rowWrap.querySelector('.sp-file-name');
@@ -547,6 +548,8 @@
           const comparePayload = {
             beforeUrl: originalPreviewUrl,
             afterUrl: d.download_url,
+            beforeAlt: `Original uncompressed ${file.name} (${originalKb} KB)`,
+            afterAlt: `TeenyPix compressed ${d.filename} (${outputKb} KB, ${savedPct >= 0 ? '-' + savedPct : '+' + Math.abs(savedPct)}% size change)`,
             beforeMeta: `${originalKb} KB${d.original_dimensions ? ' • ' + d.original_dimensions : ''}`,
             afterMeta: `${outputKb} KB (${savedPct >= 0 ? '-' + savedPct : '+' + Math.abs(savedPct)}%)${d.new_dimensions ? ' • ' + d.new_dimensions : ''}`,
           };
@@ -621,6 +624,8 @@
 
     beforeImg.src = payload.beforeUrl;
     afterImg.src = payload.afterUrl;
+    if (payload.beforeAlt) beforeImg.alt = payload.beforeAlt;
+    if (payload.afterAlt) afterImg.alt = payload.afterAlt;
 
     if (compareBeforeMeta) compareBeforeMeta.textContent = payload.beforeMeta;
     if (compareAfterMeta) compareAfterMeta.textContent = payload.afterMeta;

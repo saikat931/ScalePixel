@@ -94,6 +94,8 @@ foreach ($allKeys as $info) {
 $totalMbSaved = round($totalBytesSaved / (1024 * 1024), 2);
 
 $pageTitle = 'TeenyPix - Account, Billing, Licenses & API Keys';
+$pageDescription = 'Manage your TeenyPix API keys, active licenses, usage quotas, and payment history.';
+$pageRobots = 'noindex, nofollow';
 $activeNav = 'keys';
 $pageEyebrow = $isLoggedIn ? ('Signed in as ' . (string)$user['email']) : 'Account Required';
 $pageHeading = 'Plan usage, billing & API keys';

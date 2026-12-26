@@ -1,15 +1,98 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/UserSession.php';
+require_once __DIR__ . '/includes/seo.php';
 
 $spIdxAccount = ScalePixelUserSession::getAccount();
 $spIdxUser = $spIdxAccount['user'] ?? null;
+$spSeoBase = sp_seo_base_url();
 
-$pageTitle = 'TeenyPix - Universal Image Compression & Conversion Engine';
+$pageTitle = 'TeenyPix – Free Online Image Compressor & WebP/AVIF Converter';
+$pageDescription = 'Compress JPG, PNG, WebP, and AVIF images online for free without losing quality. Batch resize, 1:1 avatar crop, and sub-80ms REST API with zero storage.';
+$pageKeywords = 'online image compressor, image converter online, compress jpg, compress png, png to webp converter, jpg to avif converter, webp to jpg converter, reduce image size, bulk image optimizer, tinypng alternative, image compression api';
 $activeNav = 'home';
 $pageEyebrow = 'Quantum Media Engine v1.0';
-$pageHeading = 'Compress & convert any image';
-$pageSubtitle = 'Fast, private image optimization. Transform heavy smartphone photos into lightweight payloads with zero persistent storage.';
+$pageHeading = 'Free Online Image Compressor & Format Converter';
+$pageSubtitle = 'Compress JPG, PNG, WebP, and AVIF images up to 85% smaller without losing visual quality. Bulk convert formats, auto-crop 1:1 avatars, or integrate via REST API with zero persistent storage.';
+
+$spFaqItems = [
+    [
+        'q' => 'How do I compress JPG, PNG, WebP, or AVIF images without losing quality?',
+        'a' => 'Drop your images into TeenyPix Studio, choose Auto Smart or Custom quality (80% is recommended for photos), and click upload. TeenyPix uses truecolor resampling and smart quantization to shrink file sizes by up to 85% while keeping sharp visual clarity.',
+    ],
+    [
+        'q' => 'Can I convert PNG or JPG images to WebP and AVIF online in bulk?',
+        'a' => 'Yes. Select WebP or AVIF in the target format pills or Format Converter tab and drop multiple images at once. TeenyPix converts PNG, JPG, GIF, BMP, and WebP files in parallel for faster Core Web Vitals and lighter web pages.',
+    ],
+    [
+        'q' => 'Does TeenyPix store my uploaded photos on its servers?',
+        'a' => 'No. TeenyPix is a zero-storage, stateless image processing engine. Files are validated against polyglot payloads in memory and any temporary download artifacts are permanently purged within 60 minutes.',
+    ],
+    [
+        'q' => 'What makes TeenyPix a better alternative to TinyPNG or CloudConvert?',
+        'a' => 'TeenyPix combines any-to-any conversion across 7 formats (JPG, PNG, WebP, AVIF, GIF, BMP, ICO), native 600x600 1:1 Profile Avatar auto-cropping, a real-time before/after pixel comparison slider, and an affordable dual-key REST API starting at ₹9/month.',
+    ],
+    [
+        'q' => 'How can developers integrate the TeenyPix Image Compression REST API?',
+        'a' => 'Generate a Source Key and Secret Key from the API Keys dashboard and send multipart/form-data POST requests to /api/v1/compress.php or /api/v1/convert.php using our drop-in PHP and TypeScript SDKs.',
+    ],
+];
+
+$pageSchemas = [
+    [
+        '@type' => 'WebApplication',
+        '@id' => $spSeoBase . '/#app',
+        'name' => 'TeenyPix Image Compressor & Format Converter',
+        'url' => $spSeoBase . '/',
+        'applicationCategory' => 'MultimediaApplication',
+        'operatingSystem' => 'All',
+        'browserRequirements' => 'Requires JavaScript',
+        'description' => $pageDescription,
+        'featureList' => [
+            'Lossy and lossless JPG, PNG, WebP, AVIF compression',
+            'Universal any-to-any image format conversion (JPG, PNG, WebP, AVIF, GIF, BMP, ICO)',
+            'Automated 600x600 1:1 profile avatar cropping',
+            'Interactive before and after image quality comparison slider',
+            'Zero persistent storage with 60-minute ephemeral auto-purge',
+            'Dual-key REST API and PHP / TypeScript SDKs',
+        ],
+        'offers' => [
+            [
+                '@type' => 'Offer',
+                'name' => 'Guest & Free Developer Tier',
+                'price' => '0',
+                'priceCurrency' => 'INR',
+                'availability' => 'https://schema.org/InStock',
+            ],
+            [
+                '@type' => 'Offer',
+                'name' => 'Developer Starter Monthly',
+                'price' => '9',
+                'priceCurrency' => 'INR',
+                'availability' => 'https://schema.org/InStock',
+            ],
+            [
+                '@type' => 'Offer',
+                'name' => 'Pro Enterprise Monthly',
+                'price' => '49',
+                'priceCurrency' => 'INR',
+                'availability' => 'https://schema.org/InStock',
+            ],
+        ],
+    ],
+    [
+        '@type' => 'FAQPage',
+        '@id' => $spSeoBase . '/#faq',
+        'mainEntity' => array_map(static fn(array $item): array => [
+            '@type' => 'Question',
+            'name' => $item['q'],
+            'acceptedAnswer' => [
+                '@type' => 'Answer',
+                'text' => $item['a'],
+            ],
+        ], $spFaqItems),
+    ],
+];
 $headerActionsHtml =
     '<a href="docs.php" class="sp-btn">' . sp_icon('book-open', '', 16) . '<span>API Docs</span></a>' .
     ($spIdxUser
@@ -95,7 +178,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
             <div class="sp-upload-icon">
                 <?= sp_icon('upload-cloud', '', 34) ?>
             </div>
-            <h2>Drop your images here</h2>
+            <h2>Drop Images to Compress or Convert (JPG, PNG, WebP, AVIF)</h2>
             <p class="sp-helper">Supported: JPG, PNG, WEBP, AVIF, GIF, BMP, ICO &bull; Max 25 MB per file &bull; Click a format to convert</p>
             <div class="sp-pill-row" role="group" aria-label="Choose target format">
                 <button type="button" class="sp-pill sp-pill-btn" data-format="jpeg" aria-pressed="false">JPG</button>
@@ -116,10 +199,10 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
 
     <div class="sp-glass">
         <div class="sp-card-header">
-            <h3 class="sp-card-title">
+            <h2 class="sp-card-title" style="font-size: 18px;">
                 <?= sp_icon('sliders', '', 18) ?>
-                <span>Optimization Settings</span>
-            </h3>
+                <span>Image Compression &amp; Format Settings</span>
+            </h2>
             <span class="sp-badge sp-badge-accent">Batch Ready</span>
         </div>
 
@@ -164,10 +247,10 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
 <section class="sp-results-grid" aria-label="Compression queue and visual comparison">
     <div class="sp-glass">
         <div class="sp-card-header">
-            <h3 class="sp-card-title">
+            <h2 class="sp-card-title" style="font-size: 18px;">
                 <?= sp_icon('gauge', '', 18) ?>
-                <span>Processing Queue</span>
-            </h3>
+                <span>Batch Image Compression Queue</span>
+            </h2>
             <button type="button" class="sp-btn sp-btn-ghost sp-btn-sm" id="clear-queue-btn" disabled>
                 <?= sp_icon('trash-2', '', 15) ?>
                 <span>Clear</span>
@@ -200,10 +283,10 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
 
     <div class="sp-glass">
         <div class="sp-card-header">
-            <h3 class="sp-card-title">
+            <h2 class="sp-card-title" style="font-size: 18px;">
                 <?= sp_icon('arrow-left-right', '', 18) ?>
-                <span>Visual Fidelity Comparison</span>
-            </h3>
+                <span>Before &amp; After Image Quality Comparison</span>
+            </h2>
             <span class="sp-helper">Drag or use arrow keys</span>
         </div>
 
@@ -214,8 +297,8 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
         </div>
 
         <div class="sp-compare" id="compare-box" hidden>
-            <img id="after-img" src="" alt="TeenyPix compressed image">
-            <img id="before-img" src="" class="sp-compare-before" alt="Original uploaded image">
+            <img id="after-img" src="" alt="Compressed WebP, AVIF, PNG, or JPG preview optimized by TeenyPix">
+            <img id="before-img" src="" class="sp-compare-before" alt="Original uncompressed image preview before TeenyPix optimization">
             <span class="sp-image-label sp-image-label-left">
                 <strong>Original</strong>
                 <span id="compare-before-meta">&mdash;</span>
@@ -246,7 +329,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
     <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px;">
         <div style="display: grid; gap: 6px;">
             <span class="sp-eyebrow"><?= sp_icon('key', '', 13) ?> Developer API Plans</span>
-            <h2 id="pricing-heading">Transparent developer pricing</h2>
+            <h2 id="pricing-heading">Developer Image Compression API Pricing</h2>
             <p style="color: var(--sp-text-secondary);">7 flexible plans across Monthly, Annual, and 3-Year Enterprise licensing via SSR License Server.</p>
         </div>
 
@@ -261,7 +344,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
         <div class="sp-glass sp-pricing-card">
             <div style="display: grid; gap: 14px;">
                 <div>
-                    <h4>Developer Starter</h4>
+                    <h3>Developer Starter</h3>
                     <p class="sp-helper" style="margin-top: 4px;">Ideal for indie apps, prototypes, and personal tools.</p>
                 </div>
                 <div class="sp-price" id="price-starter">&#8377;9 <span>/ month</span></div>
@@ -279,7 +362,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
         <div class="sp-glass sp-pricing-card is-featured">
             <div style="display: grid; gap: 14px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                    <h4>Pro Enterprise</h4>
+                    <h3>Pro Enterprise</h3>
                     <span class="sp-badge sp-badge-accent">Popular</span>
                 </div>
                 <p class="sp-helper">For commercial platforms, startups, and high-growth apps.</p>
@@ -299,7 +382,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
         <div class="sp-glass sp-pricing-card">
             <div style="display: grid; gap: 14px;">
                 <div>
-                    <h4>TeenyPix Dedicated Cloud</h4>
+                    <h3>TeenyPix Dedicated Cloud</h3>
                     <p class="sp-helper" style="margin-top: 4px;">For high-scale enterprise platforms and SaaS ecosystems.</p>
                 </div>
                 <div class="sp-price" id="price-dedicated">&#8377;199 <span>/ month</span></div>
@@ -319,7 +402,7 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
         <div class="sp-glass sp-pricing-card is-featured" style="max-width: 560px;">
             <div style="display: grid; gap: 14px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                    <h4>TeenyPix Enterprise &mdash; 3 Years</h4>
+                    <h3>TeenyPix Enterprise &mdash; 3 Years</h3>
                     <span class="sp-badge sp-badge-accent">3-Year Lock-In</span>
                 </div>
                 <p class="sp-helper">Full Unlimited Cloud &amp; multi-site SaaS licensing locked in for 36 months (1,095 days).</p>
@@ -383,49 +466,49 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
 <!-- Core Capabilities -->
 <section aria-labelledby="capabilities-heading">
     <div style="display: grid; gap: 6px; margin-bottom: 16px;">
-        <h2 id="capabilities-heading">Engine capabilities</h2>
-        <p style="color: var(--sp-text-secondary);">Stateless, security-hardened media processing built for modern apps.</p>
+        <h2 id="capabilities-heading">Universal Image Optimization &amp; Conversion Features</h2>
+        <p style="color: var(--sp-text-secondary);">Stateless, security-hardened media processing built for Core Web Vitals, SEO speed, and modern apps.</p>
     </div>
 
     <div class="sp-grid-3">
         <article class="sp-glass">
             <div class="sp-card-header">
-                <h4 class="sp-card-title"><?= sp_icon('user', '', 18) ?><span>Face &amp; Portrait Mode</span></h4>
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('user', '', 18) ?><span>Face &amp; 1:1 Avatar Auto-Crop</span></h3>
             </div>
             <p style="color: var(--sp-text-secondary);">Auto-crops avatars to a crisp 600&times;600 1:1 square and generates cache-busting filenames like <code>teenypix_1_2026-11-26_12-30.jpg</code>.</p>
         </article>
 
         <article class="sp-glass">
             <div class="sp-card-header">
-                <h4 class="sp-card-title"><?= sp_icon('refresh-cw', '', 18) ?><span>Universal Format Matrix</span></h4>
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('refresh-cw', '', 18) ?><span>Universal JPG, PNG, WebP &amp; AVIF Converter</span></h3>
             </div>
-            <p style="color: var(--sp-text-secondary);">Any-to-any transcoding across JPG, PNG, WebP, AVIF, GIF, BMP, and ICO with alpha transparency preservation.</p>
+            <p style="color: var(--sp-text-secondary);">Any-to-any image format transcoding across JPG, PNG, WebP, AVIF, GIF, BMP, and ICO with alpha transparency preservation.</p>
         </article>
 
         <article class="sp-glass">
             <div class="sp-card-header">
-                <h4 class="sp-card-title"><?= sp_icon('zap', '', 18) ?><span>In-Memory Speed</span></h4>
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('zap', '', 18) ?><span>In-Memory Fast Image Compression</span></h3>
             </div>
-            <p style="color: var(--sp-text-secondary);">High-speed truecolor resampling and quantization process high-resolution camera uploads in milliseconds.</p>
+            <p style="color: var(--sp-text-secondary);">High-speed truecolor resampling and quantization process high-resolution smartphone camera uploads in milliseconds.</p>
         </article>
 
         <article class="sp-glass">
             <div class="sp-card-header">
-                <h4 class="sp-card-title"><?= sp_icon('key', '', 18) ?><span>Dual-Key REST API</span></h4>
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('key', '', 18) ?><span>Dual-Key Image Optimization REST API</span></h3>
             </div>
-            <p style="color: var(--sp-text-secondary);">Authenticate cleanly via <code>X-TeenyPix-Key</code> &amp; <code>X-TeenyPix-Secret</code> headers or Bearer tokens.</p>
+            <p style="color: var(--sp-text-secondary);">Authenticate cleanly via <code>X-TeenyPix-Key</code> &amp; <code>X-TeenyPix-Secret</code> headers or Bearer tokens for automated pipelines.</p>
         </article>
 
         <article class="sp-glass">
             <div class="sp-card-header">
-                <h4 class="sp-card-title"><?= sp_icon('shield-check', '', 18) ?><span>Zero-Data Ephemeral</span></h4>
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('shield-check', '', 18) ?><span>Zero-Storage Private Image Processing</span></h3>
             </div>
             <p style="color: var(--sp-text-secondary);">No permanent asset storage. Files are validated against polyglot payloads and auto-purged within 60 minutes.</p>
         </article>
 
         <article class="sp-glass">
             <div class="sp-card-header">
-                <h4 class="sp-card-title"><?= sp_icon('smartphone', '', 18) ?><span>Drop-In SDKs</span></h4>
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('smartphone', '', 18) ?><span>PHP &amp; TypeScript Image API SDKs</span></h3>
             </div>
             <p style="color: var(--sp-text-secondary);">Ready-to-use client integrations for PHP backends, TypeScript web apps, and React Native mobile apps.</p>
         </article>
@@ -435,10 +518,10 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
 <!-- Benchmark Comparison Table -->
 <section class="sp-glass" aria-labelledby="benchmark-heading">
     <div class="sp-card-header">
-        <h3 class="sp-card-title" id="benchmark-heading">
+        <h2 class="sp-card-title" id="benchmark-heading" style="font-size: 20px;">
             <?= sp_icon('layers', '', 18) ?>
-            <span>Industry Benchmark Comparison</span>
-        </h3>
+            <span>TeenyPix vs TinyPNG, Cloudinary &amp; CloudConvert</span>
+        </h2>
     </div>
     <div class="sp-table-wrap">
         <table class="sp-table">
@@ -489,6 +572,54 @@ $qReset = strtolower((string)($spLiveQuota['resets'] ?? 'Monthly'));
                 </tr>
             </tbody>
         </table>
+    </div>
+</section>
+
+<!-- Popular Compression & Conversion Workflows -->
+<section aria-labelledby="workflows-heading">
+    <div style="display: grid; gap: 6px; margin-bottom: 16px;">
+        <h2 id="workflows-heading">Popular Image Compression &amp; Conversion Workflows</h2>
+        <p style="color: var(--sp-text-secondary);">Optimize website speed, Core Web Vitals, and mobile app uploads with targeted format pipelines.</p>
+    </div>
+
+    <div class="sp-grid-3">
+        <article class="sp-glass">
+            <div class="sp-card-header">
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('sparkles', '', 18) ?><span>PNG &amp; JPG to WebP / AVIF Converter</span></h3>
+            </div>
+            <p style="color: var(--sp-text-secondary);">Convert heavy PNG and JPEG website assets into next-gen WebP or AVIF formats to improve Google Lighthouse scores and reduce page weight.</p>
+        </article>
+
+        <article class="sp-glass">
+            <div class="sp-card-header">
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('refresh-cw', '', 18) ?><span>WebP to JPG &amp; PNG Batch Converter</span></h3>
+            </div>
+            <p style="color: var(--sp-text-secondary);">Need universal compatibility for legacy upload forms or desktop editors? Batch convert WebP images back to crisp JPG or transparent PNG in seconds.</p>
+        </article>
+
+        <article class="sp-glass">
+            <div class="sp-card-header">
+                <h3 class="sp-card-title" style="font-size: 16px;"><?= sp_icon('image', '', 18) ?><span>Reduce Image File Size Without Quality Loss</span></h3>
+            </div>
+            <p style="color: var(--sp-text-secondary);">Shrink 12 MP to 108 MP smartphone photos under 1 MB for faster forms, e-commerce catalogs, and favicon ICO generation without visible artifacts.</p>
+        </article>
+    </div>
+</section>
+
+<!-- Frequently Asked Questions -->
+<section aria-labelledby="faq-heading" id="faq">
+    <div style="display: grid; gap: 6px; margin-bottom: 16px;">
+        <h2 id="faq-heading">Image Compression &amp; Converter FAQ</h2>
+        <p style="color: var(--sp-text-secondary);">Answers about file formats, privacy, compression quality, and REST API automation.</p>
+    </div>
+
+    <div class="sp-grid-2">
+        <?php foreach ($spFaqItems as $faq): ?>
+            <article class="sp-glass" style="display: grid; gap: 8px; align-content: start;">
+                <h3 style="font-size: 16px; color: var(--sp-text);"><?= htmlspecialchars($faq['q'], ENT_QUOTES, 'UTF-8') ?></h3>
+                <p style="color: var(--sp-text-secondary); line-height: 1.65;"><?= htmlspecialchars($faq['a'], ENT_QUOTES, 'UTF-8') ?></p>
+            </article>
+        <?php endforeach; ?>
     </div>
 </section>
 

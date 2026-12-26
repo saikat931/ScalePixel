@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/UserSession.php';
+require_once __DIR__ . '/seo.php';
 
 $spAccount = ScalePixelUserSession::getAccount();
 $spUser = $spAccount['user'] ?? null;
@@ -8,13 +9,25 @@ $spLiveQuota = ScalePixelLicenseGuard::getLiveUsageSnapshot($spAccount);
 $currentScript = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
 
 if (!isset($pageTitle)) {
-    $pageTitle = 'TeenyPix - Universal Image Compression & Conversion Engine';
+    $pageTitle = 'TeenyPix – Free Online Image Compressor & WebP/AVIF Converter';
+}
+if (!isset($pageDescription)) {
+    $pageDescription = 'Compress JPG, PNG, WebP, and AVIF images online for free without losing quality. Batch convert formats, crop 1:1 avatars, or automate via REST API.';
+}
+if (!isset($pageKeywords)) {
+    $pageKeywords = 'online image compressor, image converter, compress jpg, compress png, webp converter, avif converter, reduce image size, image compression api';
+}
+if (!isset($pageRobots)) {
+    $pageRobots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+}
+if (!isset($pageSchemas) || !is_array($pageSchemas)) {
+    $pageSchemas = [];
 }
 if (!isset($activeNav)) {
     $activeNav = 'home';
 }
 if (!isset($pageHeading)) {
-    $pageHeading = 'Compress & convert any image';
+    $pageHeading = 'Free Online Image Compressor & Format Converter';
 }
 if (!isset($pageSubtitle)) {
     $pageSubtitle = 'Fast, private image optimization.';
@@ -34,7 +47,18 @@ $navItems = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-    <meta name="description" content="TeenyPix is a high-performance image compression and universal format conversion engine. Convert and compress JPG, PNG, WebP, AVIF with enterprise REST APIs.">
+<?php sp_render_seo_head([
+    'script'       => $currentScript,
+    'title'        => $pageTitle,
+    'description'  => $pageDescription,
+    'keywords'     => $pageKeywords,
+    'robots'       => $pageRobots,
+    'og_type'      => $pageOgType ?? 'website',
+    'og_image'     => $pageOgImage ?? null,
+    'og_image_alt' => $pageOgImageAlt ?? null,
+    'canonical'    => $pageCanonical ?? null,
+    'schemas'      => $pageSchemas,
+]); ?>
     <link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
     <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>

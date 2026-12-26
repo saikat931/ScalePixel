@@ -1,0 +1,17 @@
+# TeenyPix
+
+> TeenyPix is a free, stateless online image compressor, universal format converter (JPG, PNG, WebP, AVIF, GIF, BMP, ICO), and developer REST API built for high-speed, privacy-first media optimization with zero persistent storage.
+
+## Core Capabilities
+- **Online Image Compressor**: Shrink JPG, PNG, WebP, and AVIF images by up to 85% without visible quality loss, with batch upload and side-by-side before/after visual comparison.
+- **Universal Format Converter**: Convert any-to-any between JPG/JPEG, PNG (alpha-preserving), WebP, AVIF, GIF, BMP, and 32x32 ICO favicons.
+- **Profile Avatar Auto-Crop**: Automated 1:1 square (600x600 px) crop and cache-busting timestamped filenames (`prefix_YYYY-MM-DD_HH-mm-ss.jpg`).
+- **Zero-Data Ephemeral Privacy**: In-memory processing with automatic 60-minute purge and strict magic-byte / decompression-bomb inspection.
+- **Developer REST API & SDKs**: Dual-key (`X-TeenyPix-Key` / `X-TeenyPix-Secret`) and Bearer token endpoints (`/api/v1/compress.php`, `/api/v1/convert.php`) with PHP and TypeScript / React Native SDKs.
+
+## Primary Pages
+- [TeenyPix Image Compressor & Converter Studio](https://teenypix.site.je/): Interactive batch image compression, WebP/AVIF conversion, visual comparison slider, and API plans.
+- [REST API Documentation](https://teenypix.site.je/docs.php): Endpoint parameters, authentication headers, sample JSON responses, and PHP/TypeScript SDK guides.
+- [About TeenyPix](https://teenypix.site.je/about.php): Stateless architecture, security inspection, and engineering principles.
+- [Contact & Support](https://teenypix.site.je/contact.php): Developer integration support and enterprise SLA inquiries.
+- [Privacy Policy](https://teenypix.site.je/privacy.php): Zero persistent data storage guarantee and GDPR/CCPA compliance.

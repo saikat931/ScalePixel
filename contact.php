@@ -1,16 +1,37 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
+require_once __DIR__ . '/includes/seo.php';
 
 $sentSuccess = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['name'])) {
     $sentSuccess = true;
 }
 
-$pageTitle = 'Contact Support & Enterprise Inquiries - TeenyPix';
+$spSeoBase = sp_seo_base_url();
+$pageTitle = 'Contact TeenyPix – Developer Support & Enterprise API Plans';
+$pageDescription = 'Contact TeenyPix engineering for custom image compression API rate limits, AWS Lambda deployment, enterprise SLAs, and TypeScript or PHP SDK support.';
+$pageKeywords = 'teenypix support, image compression api enterprise, custom image optimizer quota, developer sdk integration support';
 $activeNav = 'contact';
 $pageEyebrow = 'Support & SLA Assistance';
-$pageHeading = 'Contact & developer support';
-$pageSubtitle = 'Questions about custom rate limits, AWS Lambda deployment, or mobile SDK integration? Reach our engineering team.';
+$pageHeading = 'Contact TeenyPix Developer & Enterprise Support';
+$pageSubtitle = 'Questions about custom image compression rate limits, AWS Lambda deployment, or PHP and TypeScript SDK integration? Reach our engineering team.';
+
+$pageSchemas = [
+    [
+        '@type' => 'ContactPage',
+        '@id' => $spSeoBase . '/contact.php#contact',
+        'name' => $pageTitle,
+        'description' => $pageDescription,
+        'url' => $spSeoBase . '/contact.php',
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'TeenyPix Studio', 'item' => $spSeoBase . '/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Contact Support', 'item' => $spSeoBase . '/contact.php'],
+        ],
+    ],
+];
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -20,7 +41,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="sp-card-header">
             <h2 class="sp-card-title" style="font-size: 20px;">
                 <?= sp_icon('mail', '', 18) ?>
-                <span>Send an Inquiry</span>
+                <span>Send an Image API or Support Inquiry</span>
             </h2>
         </div>
 
@@ -67,10 +88,10 @@ require_once __DIR__ . '/includes/header.php';
 
     <aside class="sp-glass" style="display: grid; gap: 18px; align-content: start;">
         <div class="sp-card-header" style="margin-bottom: 0;">
-            <h3 class="sp-card-title">
+            <h2 class="sp-card-title" style="font-size: 18px;">
                 <?= sp_icon('info', '', 18) ?>
-                <span>Direct Channels</span>
-            </h3>
+                <span>Direct Developer Support Channels</span>
+            </h2>
         </div>
         <p style="color: var(--sp-text-secondary);">
             For urgent API integration assistance, enterprise volume plans, or security disclosures, contact our team directly.

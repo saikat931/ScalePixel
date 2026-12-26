@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+Allow: /assets/
+Disallow: /api/
+Disallow: /includes/
+Disallow: /storage/
+Disallow: /integrations/
+Disallow: /api-dashboard.php
+Disallow: /sso-login.php
+Disallow: /sso-callback.php
+Disallow: /license-checkout.php
+Disallow: /logout.php
+Disallow: /upload-avatar.php
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://teenypix.site.je/sitemap.xml

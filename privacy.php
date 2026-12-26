@@ -1,11 +1,31 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
+require_once __DIR__ . '/includes/seo.php';
 
-$pageTitle = 'Privacy Policy - TeenyPix';
+$spSeoBase = sp_seo_base_url();
+$pageTitle = 'Privacy Policy – Zero-Storage Image Compression | TeenyPix';
+$pageDescription = 'Read the TeenyPix Privacy Policy: stateless in-memory image processing, automatic 60-minute ephemeral file purge, and full user copyright retention.';
+$pageKeywords = 'teenypix privacy policy, zero storage image compressor, gdpr image optimization, ephemeral media processing';
 $activeNav = 'privacy';
 $pageEyebrow = 'Last Updated: November 26, 2026';
-$pageHeading = 'Privacy Policy';
+$pageHeading = 'Privacy Policy – Zero-Storage Image Compression';
 $pageSubtitle = 'Effective immediately. How TeenyPix handles ephemeral image payloads and operational API metadata.';
+
+$pageSchemas = [
+    [
+        '@type' => 'WebPage',
+        'name' => $pageTitle,
+        'description' => $pageDescription,
+        'url' => $spSeoBase . '/privacy.php',
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'TeenyPix Studio', 'item' => $spSeoBase . '/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Privacy Policy', 'item' => $spSeoBase . '/privacy.php'],
+        ],
+    ],
+];
 
 require_once __DIR__ . '/includes/header.php';
 ?>

@@ -1,12 +1,36 @@
 <?php
 require_once __DIR__ . '/includes/icons.php';
+require_once __DIR__ . '/includes/seo.php';
 
-$pageTitle = 'TeenyPix - REST API Documentation & Integration Guide';
+$spSeoBase = sp_seo_base_url();
+$pageTitle = 'Image Compression & Conversion REST API Docs – TeenyPix';
+$pageDescription = 'Integrate the TeenyPix REST API to compress JPG, PNG, WebP, and AVIF images or auto-crop 1:1 avatars in PHP and TypeScript. Dual-key auth and sub-80ms speed.';
+$pageKeywords = 'image compression api, image optimization rest api, webp conversion api, avif api, bulk image compressor api, avatar crop api, php image compression sdk, typescript image api';
+$pageOgType = 'article';
 $activeNav = 'docs';
 $pageEyebrow = 'Developer Documentation';
-$pageHeading = 'REST API reference';
-$pageSubtitle = 'Integrate automated, sub-80ms image compression and universal format conversion into mobile apps, microservices, and web forms.';
+$pageHeading = 'Image Compression & Conversion REST API Documentation';
+$pageSubtitle = 'Integrate automated, sub-80ms image compression and universal JPG, PNG, WebP, and AVIF conversion into mobile apps, microservices, and web forms.';
 $headerActionsHtml = '<a href="api-dashboard.php" class="sp-btn sp-btn-primary">' . sp_icon('key', '', 16) . '<span>Manage API Keys</span></a>';
+
+$pageSchemas = [
+    [
+        '@type' => 'TechArticle',
+        '@id' => $spSeoBase . '/docs.php#article',
+        'headline' => 'TeenyPix Image Compression & Conversion REST API Documentation',
+        'description' => $pageDescription,
+        'url' => $spSeoBase . '/docs.php',
+        'author' => ['@id' => $spSeoBase . '/#organization'],
+        'publisher' => ['@id' => $spSeoBase . '/#organization'],
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'TeenyPix Studio', 'item' => $spSeoBase . '/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'REST API Documentation', 'item' => $spSeoBase . '/docs.php'],
+        ],
+    ],
+];
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -25,14 +49,14 @@ require_once __DIR__ . '/includes/header.php';
     <div class="sp-card-header">
         <h2 class="sp-card-title" style="font-size: 20px;">
             <?= sp_icon('lock', '', 18) ?>
-            <span>1. API Authentication</span>
+            <span>1. Dual-Key &amp; Bearer API Authentication</span>
         </h2>
     </div>
     <p style="color: var(--sp-text-secondary); margin-bottom: 16px;">
         Every API request must include your TeenyPix credentials via HTTP headers or Bearer token authorization.
     </p>
 
-    <h4>Method A: HTTP Headers (Recommended)</h4>
+    <h3 style="font-size: 16px;">Method A: HTTP Headers (Recommended)</h3>
     <div class="sp-code-wrap">
         <pre class="sp-code" id="code-auth-headers">X-TeenyPix-Key: sp_live_pk_YOUR_API_KEY
 X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
@@ -42,7 +66,7 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
         </button>
     </div>
 
-    <h4 style="margin-top: 16px;">Method B: Bearer Token</h4>
+    <h3 style="font-size: 16px; margin-top: 16px;">Method B: Bearer Token</h3>
     <div class="sp-code-wrap">
         <pre class="sp-code" id="code-auth-bearer">Authorization: Bearer sp_live_sk_YOUR_SECRET_KEY</pre>
         <button type="button" class="sp-btn sp-btn-sm" data-copy-target="code-auth-bearer" style="margin-top: 8px;">
@@ -57,14 +81,14 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
     <div class="sp-card-header">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <span class="sp-badge sp-badge-accent">POST</span>
-            <h2 style="font-size: 20px;"><code>/api/v1/compress.php</code></h2>
+            <h2 style="font-size: 20px;"><code>/api/v1/compress.php</code> &mdash; Image Compression Endpoint</h2>
         </div>
     </div>
     <p style="color: var(--sp-text-secondary); margin-bottom: 16px;">
         Compresses, resizes, optimizes quality, and returns a lightweight download URL for any uploaded image.
     </p>
 
-    <h4 style="margin-bottom: 10px;">Request Parameters (multipart/form-data)</h4>
+    <h3 style="font-size: 16px; margin-bottom: 10px;">Request Parameters (multipart/form-data)</h3>
     <div class="sp-table-wrap" style="margin-bottom: 20px;">
         <table class="sp-table">
             <thead>
@@ -110,7 +134,7 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
         </table>
     </div>
 
-    <h4>Sample JSON Response</h4>
+    <h3 style="font-size: 16px;">Sample JSON Response</h3>
     <div class="sp-code-wrap">
         <pre class="sp-code" id="code-compress-json">{
   "status": "success",
@@ -141,7 +165,7 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
     <div class="sp-card-header">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <span class="sp-badge sp-badge-accent">POST</span>
-            <h2 style="font-size: 20px;"><code>/api/v1/convert.php</code></h2>
+            <h2 style="font-size: 20px;"><code>/api/v1/convert.php</code> &mdash; Universal Image Format Conversion</h2>
         </div>
     </div>
     <p style="color: var(--sp-text-secondary); margin-bottom: 16px;">
@@ -193,7 +217,7 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
     <div class="sp-card-header">
         <h2 class="sp-card-title" style="font-size: 20px;">
             <?= sp_icon('user', '', 18) ?>
-            <span>4. Human Face / Provider Avatar Mode</span>
+            <span>4. 1:1 Profile Avatar Crop &amp; Cache-Busting Naming</span>
         </h2>
     </div>
     <p style="color: var(--sp-text-secondary); margin-bottom: 14px;">
@@ -211,14 +235,14 @@ X-TeenyPix-Secret: sp_live_sk_YOUR_SECRET_KEY</pre>
     <div class="sp-card-header">
         <h2 class="sp-card-title" style="font-size: 20px;">
             <?= sp_icon('code-2', '', 18) ?>
-            <span>5. TeenyPix Client Integration SDKs</span>
+            <span>5. TeenyPix PHP &amp; TypeScript Image API SDKs</span>
         </h2>
     </div>
     <p style="color: var(--sp-text-secondary); margin-bottom: 16px;">
         Drop-in client libraries are available inside the <code>integrations/</code> directory:
     </p>
 
-    <h4>React Native / Mobile App (TypeScript)</h4>
+    <h3 style="font-size: 16px;">React Native / Mobile App (TypeScript)</h3>
     <div class="sp-code-wrap">
         <pre class="sp-code" id="code-sdk-ts">import { ScalePixelClient } from './integrations/ScalePixelClient';
 
@@ -234,7 +258,7 @@ console.log('Saved:', result.data.saved_percent + '%');</pre>
         </button>
     </div>
 
-    <h4 style="margin-top: 20px;">PHP Backend / Web Server</h4>
+    <h3 style="font-size: 16px; margin-top: 20px;">PHP Backend / Web Server</h3>
     <div class="sp-code-wrap">
         <pre class="sp-code" id="code-sdk-php">require_once 'integrations/ScalePixelClient.php';
 

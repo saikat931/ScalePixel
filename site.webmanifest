@@ -1,0 +1,22 @@
+{
+  "name": "TeenyPix – Image Compressor & Converter",
+  "short_name": "TeenyPix",
+  "description": "Free online image compressor and universal format converter for JPG, PNG, WebP, AVIF, GIF, BMP, and ICO with developer REST API.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#081408",
+  "theme_color": "#081408",
+  "icons": [
+    {
+      "src": "assets/img/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/img/og-teenypix.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}

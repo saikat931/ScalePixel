@@ -1,0 +1,4 @@
+# Prevent search engines from indexing REST API endpoints or raw JSON payloads
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
