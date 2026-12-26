@@ -70,11 +70,16 @@ ServerSignature Off
     </FilesMatch>
 </IfModule>
 
-# Serve dynamic sitemap.php if static sitemap.xml is absent
+# Serve dynamic sitemap.php if static sitemap.xml is absent, and route 404s to custom 404.php
+ErrorDocument 404 /404.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ 404.php [L]
 </IfModule>
 
 # 4. PHP Environment Hardening

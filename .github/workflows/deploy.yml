@@ -130,10 +130,10 @@ jobs:
               "index.php": 0, "includes/header.php": 1, "includes/footer.php": 2,
               "includes/seo.php": 3, "includes/UserSession.php": 4, "includes/LicenseGuard.php": 5,
               "sitemap.xml": 6, "sitemap.php": 7, "robots.txt": 8, "llms.txt": 9, "site.webmanifest": 10,
-              ".htaccess": 11, "api/.htaccess": 12, "docs.php": 13, "about.php": 14, "contact.php": 15,
-              "privacy.php": 16, "terms.php": 17, "disclaimer.php": 18,
-              "api-dashboard.php": 19, "sso-login.php": 20, "sso-callback.php": 21,
-              "logout.php": 22, "license-checkout.php": 23,
+              ".htaccess": 11, "404.php": 12, "api/.htaccess": 13, "docs.php": 14, "about.php": 15, "contact.php": 16,
+              "privacy.php": 17, "terms.php": 18, "disclaimer.php": 19,
+              "api-dashboard.php": 20, "sso-login.php": 21, "sso-callback.php": 22,
+              "logout.php": 23, "license-checkout.php": 24,
           }
           def sort_key(item):
               rel = item[1]

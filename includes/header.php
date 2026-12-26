@@ -46,6 +46,9 @@ $navItems = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<?php if (!empty($pageBaseHref)): ?>
+    <base href="<?= htmlspecialchars((string)$pageBaseHref, ENT_QUOTES, 'UTF-8') ?>">
+<?php endif; ?>
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 <?php sp_render_seo_head([
     'script'       => $currentScript,
