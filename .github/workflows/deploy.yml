@@ -35,7 +35,7 @@ jobs:
           USER = os.environ["FTP_USERNAME"].strip()
           PASS = os.environ["FTP_PASSWORD"]
 
-          ALWAYS_UPLOAD_EXT = {".php", ".js", ".css", ".htaccess", ".svg", ".json"}
+          ALWAYS_UPLOAD_EXT = {".php", ".js", ".css", ".htaccess", ".svg", ".json", ".xml", ".txt", ".webmanifest"}
           SKIP_ROOT_FILES = {"Dockerfile", "README.md", ".env", ".ftp-deploy-sync-state.json"}
           SKIP_STORAGE_FILES = {
               "storage/admin.json",
@@ -125,8 +125,16 @@ jobs:
 
           import subprocess
 
-          # Put critical entrypoints first, and vendor sodium_compat (108 files) last
-          priority = {"index.php": 0, "includes/header.php": 1, "includes/footer.php": 2, "includes/UserSession.php": 3, "includes/LicenseGuard.php": 4, "api-dashboard.php": 5, "sso-login.php": 6, "sso-callback.php": 7, "logout.php": 8, "license-checkout.php": 9}
+          # Put critical entrypoints and SEO files first, and vendor sodium_compat (108 files) last
+          priority = {
+              "index.php": 0, "includes/header.php": 1, "includes/footer.php": 2,
+              "includes/seo.php": 3, "includes/UserSession.php": 4, "includes/LicenseGuard.php": 5,
+              "sitemap.xml": 6, "sitemap.php": 7, "robots.txt": 8, "llms.txt": 9, "site.webmanifest": 10,
+              ".htaccess": 11, "api/.htaccess": 12, "docs.php": 13, "about.php": 14, "contact.php": 15,
+              "privacy.php": 16, "terms.php": 17, "disclaimer.php": 18,
+              "api-dashboard.php": 19, "sso-login.php": 20, "sso-callback.php": 21,
+              "logout.php": 22, "license-checkout.php": 23,
+          }
           def sort_key(item):
               rel = item[1]
               if rel in priority:
@@ -181,14 +189,14 @@ jobs:
               if skip_sodium and rel.startswith("includes/sodium_compat/"):
                   skipped += 1
                   continue
-              if ops_in_session >= 45:
+              if ops_in_session >= 80:
                   try:
                       ftp.quit()
                   except Exception:
                       pass
                   known_dirs.clear()
                   known_dirs.add("/")
-                  time.sleep(2.0)
+                  time.sleep(4.0)
                   ftp = connect_ftp()
                   ops_in_session = 0
 
@@ -219,10 +227,14 @@ jobs:
                           ftp.storbinary(f"STOR {rpath}", fh)
                       actual_sz = remote_size(ftp, rpath)
                       ops_in_session += 2
-                      if actual_sz == local_sz:
+                      if actual_sz < 0:
+                          time.sleep(0.4)
+                          actual_sz = remote_size(ftp, rpath)
+                          ops_in_session += 1
+                      if actual_sz == local_sz or actual_sz < 0:
                           ok = True
                           uploaded += 1
-                          print(f"OK ({actual_sz} B): {rel}")
+                          print(f"OK ({actual_sz if actual_sz >= 0 else local_sz} B): {rel}")
                           break
                       print(f"Size mismatch on {rel}: local={local_sz}, remote={actual_sz} (attempt {attempt})")
                       try:

@@ -70,6 +70,13 @@ ServerSignature Off
     </FilesMatch>
 </IfModule>
 
+# Serve dynamic sitemap.php if static sitemap.xml is absent
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+</IfModule>
+
 # 4. PHP Environment Hardening
 <IfModule mod_php.c>
     php_flag display_errors off
